@@ -6,90 +6,100 @@
 <title>캐치마인드 듀오</title>
 <meta name="claude:search" content="두 조가 한 명씩 나와 같은 제시어를 각자 기기에 동시에 그리고, TV에는 누구 그림인지 숨긴 채 두 그림이 실시간으로 뜨는 파티 그림 맞추기 게임. 진행자가 폰으로 문제를 내고 정답과 오답을 판정하며 두 조가 번갈아 맞힌다. 캐치마인드, 스케치 퀴즈, 픽셔너리와 비슷한 진행형 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
 <style>
 /* 캐치마인드 듀오 — TV(호스트) / 그림판 기기(A·B) / 진행자 폰 */
-:root{--bg:#0F2A22;--bg2:#173A2F;--line:#2E5547;--paper:#F3EDE1;--ink:#1B1B1B;--mute:#B9C9BF;--soft:#D6E0D9;--A:#E0662B;--B:#3B6FD8;--ok:#1E8A4C;--no:#C8372B;--gold:#E8B54A}
+/* 디자인 무드: 두뇌 서바이벌 가이드 v2 · 밝은 판 버전 — 차가운 스틸·남흑 판, 인디고 강조 1개, 황동 라벨, 세리프 숫자, 각진 모서리, 1px 밝은 선 */
+:root{--bg:#EEF0F6;--bg2:#FFFFFF;--card:#FFFFFF;--i700:#28327A;--i500:#3A47A8;--steel:#E4E7EF;--line:#C5C9D6;--hl:rgba(10,14,31,.16);--panel:rgba(255,255,255,.88);--paper:#0A0E1F;--ink:#0A0E1F;--mute:#5F6784;--soft:#3D4560;--A:#3A47A8;--B:#8A6A32;--ok:#3A47A8;--no:#A3242B;--noText:#A3242B;--gold:#B8955A;
+--serif:'Noto Serif KR','Noto Serif',serif;--label:'Cormorant Garamond','Noto Serif',serif;--sans:'Pretendard','Pretendard Variable',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--paper);font-family:'IBM Plex Sans KR',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--paper);font-family:var(--sans);font-weight:500;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:999px;font-weight:700}
+button{cursor:pointer;border:0;border-radius:2px;font-weight:700}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.disp{font-family:'Black Han Sans',sans-serif;font-weight:400}
+.disp{font-family:var(--serif);font-weight:700;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em}
+.lab{font-family:var(--label);font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.metal{background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%),var(--steel)}
+.loc{display:flex;align-items:center;gap:12px;font-size:20px;color:var(--mute)}.loc i{width:2px;height:28px;background:var(--A)}.loc b{font-family:var(--label);font-weight:600;letter-spacing:.18em;color:var(--soft)}
+.cn{display:inline-flex;width:44px;height:44px;border:1px solid var(--hl);border-radius:50%;align-items:center;justify-content:center;font-size:24px;margin-right:14px;font-weight:600;vertical-align:middle}
+.band{display:inline-block;color:var(--ink);font-family:var(--serif);font-weight:600;padding:4px 14px;border-radius:2px}
+.tbox{border:1px solid var(--hl);border-radius:2px;overflow:hidden}.tbox .tl{background:var(--bg2);padding:6px;font-size:18px;color:var(--soft)}.tbox .timer{background:var(--i700);padding:10px 0 14px}
+.dms{display:flex;gap:16px;justify-content:center;margin:16px 0 6px}.dm{width:16px;height:16px;border:1px solid var(--soft);transform:rotate(45deg)}.dm.used{background:var(--no);border-color:var(--noText)}
 .hide{display:none!important}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#6c7d75;vertical-align:middle}
 .dot.on{background:#5BD08A}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- TV ---------- */
-#tv{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+#tv{position:fixed;inset:0;overflow:hidden;background:repeating-linear-gradient(0deg,rgba(10,14,31,.025) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(10,14,31,.10) 100%),var(--steel)}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;padding:40px 64px;display:flex;flex-direction:column;gap:28px}
 .tv-top{display:flex;justify-content:space-between;align-items:center;gap:24px;height:72px}
 .brand{display:flex;align-items:center;gap:14px;font-size:30px}
-.pill{background:var(--bg2);border-radius:999px;padding:12px 26px;font-size:22px;color:var(--mute);display:flex;align-items:center;gap:12px}
+.pill{background:var(--bg2);border-radius:2px;padding:12px 26px;font-size:22px;color:var(--mute);display:flex;align-items:center;gap:12px}
 .lobby{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:64px}
 .lobby h1{margin:0;font-size:150px;line-height:.98}
 .lobby p.lead{margin:0;font-size:30px;line-height:1.5;color:var(--soft)}
 .rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:24px;color:var(--mute)}
 .rules li{display:flex;gap:16px;align-items:center}
-.rules b{width:40px;height:40px;flex:none;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;color:var(--paper)}
+.rules b{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--hl);font-family:var(--serif);font-weight:600;display:flex;align-items:center;justify-content:center;color:var(--paper)}
 .joins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;align-content:center}
-.jcard{background:var(--paper);color:var(--ink);border-radius:30px;padding:32px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.jcard{background:var(--paper);color:var(--ink);border-radius:2px;padding:32px;display:flex;flex-direction:column;align-items:center;gap:20px}
 .jcard .hd{display:flex;justify-content:space-between;align-items:center;width:100%}
 .jcard .nm{font-size:50px}
-.tag{font-size:20px;font-weight:700;border-radius:999px;padding:8px 16px}
-.qr{width:290px;height:290px;background:#fff;border-radius:18px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.tag{font-size:20px;font-weight:700;border-radius:2px;padding:8px 16px}
+.qr{width:290px;height:290px;background:#fff;border-radius:2px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .qr svg{width:270px;height:270px}
-.qr .done{position:absolute;inset:0;background:rgba(243,237,225,.88);display:flex;align-items:center;justify-content:center}
+.qr .done{position:absolute;inset:0;background:rgba(230,232,242,.9);display:flex;align-items:center;justify-content:center}
 .url{font-size:15px;color:#666;word-break:break-all;text-align:center;max-width:300px}
 .lob-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
 .sets{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:22px;color:var(--soft)}
-.sets label{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:999px;padding:6px 8px 6px 20px}
-.sets select,.sets input{background:var(--bg2);border:0;border-radius:999px;padding:8px 14px;font-size:22px;color:var(--paper)}
+.sets label{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:2px;padding:6px 8px 6px 20px}
+.sets select,.sets input{background:var(--bg2);border:0;border-radius:2px;padding:8px 14px;font-size:22px;color:var(--paper)}
 .sets input{width:130px}
 .big{white-space:nowrap;font-size:30px;padding:22px 48px;background:var(--gold);color:#221a05}
-.ghost{background:transparent;border:2px solid var(--line);color:var(--soft);font-size:22px;padding:12px 24px}
-.judgeqr{white-space:nowrap;display:flex;align-items:center;gap:16px;background:var(--bg2);border-radius:22px;padding:12px 18px 12px 12px;font-size:20px;color:var(--mute)}
-.judgeqr .qr{width:120px;height:120px;border-radius:12px}.judgeqr .qr svg{width:110px;height:110px}
-.warn{background:#5a2a16;color:#ffd9c4;border-radius:16px;padding:12px 20px;font-size:20px}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--soft);font-size:22px;padding:12px 24px}
+.judgeqr{white-space:nowrap;display:flex;align-items:center;gap:16px;background:var(--bg2);border-radius:2px;padding:12px 18px 12px 12px;font-size:20px;color:var(--mute)}
+.judgeqr .qr{width:120px;height:120px;border-radius:2px}.judgeqr .qr svg{width:110px;height:110px}
+.warn{background:#5a2a16;color:#ffd9c4;border-radius:2px;padding:12px 20px;font-size:20px}
 
 .game{flex:1;display:grid;grid-template-columns:700px minmax(0,1fr) 700px;gap:40px;align-items:start}
 .board{display:flex;flex-direction:column;gap:14px}
 .blabel{height:56px;display:flex;align-items:center;justify-content:space-between;font-size:30px}
 .blabel .no{font-size:44px}
-.bwrap{width:700px;height:700px;border-radius:24px;background:#fff;position:relative;overflow:hidden;box-shadow:0 0 0 8px var(--bg2)}
+.bwrap{width:700px;height:700px;border-radius:2px;background:#fff;position:relative;overflow:hidden;outline:1px solid var(--hl);outline-offset:10px}
 .bwrap canvas{width:100%;height:100%;display:block}
-.bwrap.A{box-shadow:0 0 0 8px var(--A)}.bwrap.B{box-shadow:0 0 0 8px var(--B)}
+.bwrap.A{outline:2px solid var(--A)}.bwrap.B{outline:2px solid var(--B)}
 .reveal-tag{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 .mid{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding-top:70px;text-align:center}
 .hint{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .hint i{width:40px;height:40px;border-radius:50%;border:4px solid var(--paper);display:block}
 .hint i.sp{border:0;width:18px}
-.turn{border-radius:28px;padding:22px 12px;color:#fff}
+.turn{border-radius:2px;padding:16px 12px 14px;background:var(--panel);border:1px solid var(--hl);color:var(--paper)}
 .turn .s{font-size:22px;opacity:.9}.turn .t{font-size:64px;line-height:1.1}
-.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--bg2);border-radius:24px;padding:18px 16px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--bg2);border-radius:2px;padding:18px 16px}
 .score .n{font-size:22px;color:var(--soft)}.score .v{font-size:64px;line-height:1}
 .log{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:40px}
-.log span{font-size:20px;border-radius:999px;padding:6px 14px;background:var(--bg2);color:var(--soft)}
+.log span{font-size:20px;border-radius:2px;padding:6px 14px;background:var(--bg2);color:var(--soft)}
 .timer{font-size:84px;line-height:1;font-variant-numeric:tabular-nums}
-.timer.low{color:#FF7A6B}
+.timer.mid{color:var(--B)}.timer.low{color:var(--noText);animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.6}}
 .keys{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .keys button{font-size:20px;padding:12px 20px;background:var(--bg2);color:var(--paper)}
-.kbd{display:inline-block;border:2px solid currentColor;border-radius:8px;padding:0 8px;margin-left:6px;font-size:16px;opacity:.8}
-.over{position:absolute;inset:0;background:rgba(15,42,34,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:5;text-align:center}
+.kbd{display:inline-block;border:2px solid currentColor;border-radius:2px;padding:0 8px;margin-left:6px;font-size:16px;opacity:.8}
+.over{position:absolute;inset:0;background:rgba(10,14,31,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:5;text-align:center}
 .over .c{font-size:220px;line-height:1}
-.answer{background:var(--paper);color:var(--ink);border-radius:28px;padding:22px 16px}
+.answer{background:var(--paper);color:var(--ink);border-radius:2px;padding:22px 16px}
 .answer .s{font-size:22px;color:#555}.answer .t{font-size:64px;line-height:1.15;word-break:keep-all}
 .final{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;text-align:center}
 .final h1{margin:0;font-size:140px;line-height:1}
 .frow{display:flex;gap:40px}
-.fcard{width:420px;border-radius:30px;padding:36px;background:var(--bg2)}
+.fcard{width:420px;border-radius:2px;padding:36px;background:var(--bg2)}
 .fcard .v{font-size:120px;line-height:1}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
-.modal .box{background:var(--paper);color:var(--ink);border-radius:24px;padding:28px;width:min(640px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
-.modal textarea{width:100%;min-height:260px;border:2px solid #cfc6b4;border-radius:14px;padding:12px;font-size:18px;background:#fff;color:var(--ink)}
+.modal .box{background:var(--paper);color:var(--ink);border-radius:2px;padding:28px;width:min(640px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.modal textarea{width:100%;min-height:260px;border:2px solid #cfc6b4;border-radius:2px;padding:12px;font-size:18px;background:#fff;color:var(--ink)}
 .modal .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .modal button{padding:12px 22px;font-size:17px;background:#e4dccb;color:var(--ink)}
 .modal button.pri{background:var(--bg);color:var(--paper)}
@@ -97,60 +107,74 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* ---------- 폰 공통 ---------- */
 #ph{min-height:100%;height:100dvh;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));gap:12px;max-width:560px;margin:0 auto}
 .ph-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
-.teamchip{font-size:17px;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700}
+.teamchip{font-size:17px;padding:6px 14px;border-radius:999px;color:var(--ink);font-weight:700}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 .center h2{margin:0;font-size:40px;line-height:1.15}
 .center p{margin:0;color:var(--soft);font-size:17px;line-height:1.5}
-.pcard{background:var(--paper);color:var(--ink);border-radius:24px;padding:24px 20px;width:100%}
+.pcard{background:var(--paper);color:var(--ink);border-radius:2px;padding:24px 20px;width:100%}
 .pcard .s{font-size:15px;color:#555}.pcard .t{font-size:52px;line-height:1.15;word-break:keep-all}
-.dbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg2);border-radius:16px;padding:10px 14px}
+.dbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg2);border-radius:2px;padding:10px 14px}
 .dbar .pw{font-size:24px;word-break:keep-all}
 .dbar .tm{font-size:28px;font-variant-numeric:tabular-nums}
-.turnb{border-radius:14px;padding:10px 14px;font-weight:700;font-size:16px;text-align:center}.turnb.mine{background:var(--ok);color:#fff}.turnb.theirs{background:var(--no);color:#fff}
-.pad{position:relative;width:100%;aspect-ratio:1/1;max-height:calc(100dvh - 300px);margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;touch-action:none}
+.turnb{border-radius:2px;padding:10px 14px;font-weight:700;font-size:16px;text-align:center}.turnb.mine{background:var(--ok);color:#fff}.turnb.theirs{background:var(--no);color:#fff}
+.pad{position:relative;width:100%;aspect-ratio:1/1;max-height:calc(100dvh - 300px);margin:0 auto;background:#fff;border-radius:2px;overflow:hidden;touch-action:none}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.pad .lock{position:absolute;inset:0;background:rgba(15,42,34,.72);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;text-align:center;padding:20px}
+.pad .lock{position:absolute;inset:0;background:rgba(10,14,31,.72);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;text-align:center;padding:20px}
 .tools{display:flex;flex-direction:column;gap:10px}
 .colors{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 .colors button{aspect-ratio:1;border-radius:50%;padding:0;border:3px solid transparent;min-height:34px}
 .colors button.on{border-color:#fff;box-shadow:0 0 0 2px var(--bg)}
 .trow{display:flex;gap:6px;align-items:center}
 .sizes{display:flex;gap:4px;flex:1}
-.sizes button{flex:1;height:44px;border-radius:12px;background:var(--bg2);display:flex;align-items:center;justify-content:center;padding:0}
+.sizes button{flex:1;height:44px;border-radius:2px;background:var(--bg2);display:flex;align-items:center;justify-content:center;padding:0}
 .sizes button.on{background:var(--paper)}
 .sizes button i{display:block;border-radius:50%;background:var(--paper)}
 .sizes button.on i{background:var(--ink)}
-.tbtn{height:44px;min-width:48px;padding:0 12px;border-radius:12px;background:var(--bg2);color:var(--paper);display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px}
+.tbtn{height:44px;min-width:48px;padding:0 12px;border-radius:2px;background:var(--bg2);color:var(--paper);display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px}
 .tbtn.on{background:var(--paper);color:var(--ink)}
 .tbtn svg{width:22px;height:22px}
 
 /* ---------- 진행자 ---------- */
 .jx{display:flex;flex-direction:column;gap:12px}
 .jbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.jbtns button{height:96px;font-size:30px;border-radius:22px;color:#fff}
+.jbtns button{height:96px;font-size:30px;border-radius:2px;color:#fff}
 .jsub{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.jsub button{height:52px;font-size:17px;background:var(--bg2);color:var(--paper);border-radius:14px}
-.jmain{height:60px;font-size:20px;background:var(--gold);color:#221a05;border-radius:16px;width:100%}
-.sec{background:var(--bg2);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.jsub button{height:52px;font-size:17px;background:var(--bg2);color:var(--paper);border-radius:2px}
+.jmain{height:60px;font-size:20px;background:var(--gold);color:#221a05;border-radius:2px;width:100%}
+.sec{background:var(--bg2);border-radius:2px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .sec h3{margin:0;font-size:16px;color:var(--mute);font-weight:500}
 .sc{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px}
 .sc .v{font-size:30px;min-width:40px;text-align:center}
 .sc button{width:44px;height:44px;background:var(--bg);color:var(--paper);font-size:22px;padding:0}
 .qadd{display:flex;gap:8px}
-.qadd input{flex:1;height:48px;border-radius:12px;border:0;padding:0 14px;font-size:17px;background:var(--paper);color:var(--ink)}
-.qadd button{height:48px;padding:0 18px;background:var(--paper);color:var(--ink);border-radius:12px}
+.qadd input{flex:1;height:48px;border-radius:2px;border:0;padding:0 14px;font-size:17px;background:var(--paper);color:var(--ink)}
+.qadd button{height:48px;padding:0 18px;background:var(--paper);color:var(--ink);border-radius:2px}
 .qlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
-.qlist li{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:12px;padding:6px 6px 6px 14px;font-size:17px}
+.qlist li{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:2px;padding:6px 6px 6px 14px;font-size:17px}
 .qlist li button{width:40px;height:40px;background:transparent;color:var(--mute);padding:0}
 .chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--soft)}
 .chk input{width:22px;height:22px}
 .sec .jsub button{background:var(--bg)}
 .con{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 32px;display:flex;flex-direction:column;gap:16px}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
-.tvopen{height:44px;padding:0 18px;border-radius:12px;background:var(--gold);color:#221a05;font-weight:700;font-size:15px}
+.tvopen{height:44px;padding:0 18px;border-radius:2px;background:var(--gold);color:#221a05;font-weight:700;font-size:15px}
 a.jmain{color:#221a05}
 .form label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px;color:var(--soft)}
-.form input,.form select{height:44px;border-radius:10px;border:0;padding:0 12px;font-size:16px;background:var(--bg);color:var(--paper);width:170px}
+.form input,.form select{height:44px;border-radius:2px;border:0;padding:0 12px;font-size:16px;background:var(--bg);color:var(--paper);width:170px}
+
+/* 밝은 판 보정 */
+.over{color:#EEF0F7}
+.tbox .tl{border-bottom:1px solid var(--hl)}.tbox .timer{color:#fff}.timer.mid{color:#E2C48A}.timer.low{color:#FF8A90}
+.pill,.sec,.dbar,.score,.turn,.log span,.jsub button,.keys button{border:1px solid var(--hl)}
+.pcard,.answer,.jcard,.modal .box{background:var(--card);color:var(--ink);border:1px solid var(--hl)}
+.qadd input{background:var(--card);border:1px solid var(--hl)}.qadd button{background:var(--ink);color:#fff}
+.tbtn{border:1px solid var(--hl)}.tbtn.on{background:var(--A);color:#fff}
+.sizes button{border:1px solid var(--hl)}.sizes button i{background:var(--ink)}.sizes button.on{background:var(--A)}.sizes button.on i{background:#fff}
+.colors button{border-color:transparent;box-shadow:inset 0 0 0 1px var(--hl)}.colors button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.pad{outline:1px solid var(--hl)}
+.teamchip,.band{color:#fff}
+.ghost{color:var(--soft)}
+.dm{border-color:var(--mute)}.dm.used{border-color:var(--no)}
 </style>
 </head>
 <body>
@@ -239,7 +263,7 @@ if(ROLE==='host')host();else if(ROLE==='judge')judge();else if(ROLE==='device')d
 else chooser();
 function chooser(){
   const go=h=>{location.hash=h};
-  document.getElementById('app').innerHTML=`<div id="ph"><div class="center"><div class="disp" style="font-size:44px">캐치마인드 <span style="color:var(--gold)">듀오</span></div><p>이 기기의 역할을 골라 주세요</p>
+  document.getElementById('app').innerHTML=`<div id="ph"><div class="center"><div class="disp" style="font-size:44px">캐치마인드 <span style="color:var(--B)">듀오</span></div><p>이 기기의 역할을 골라 주세요</p>
     <button class="jmain" data-h="a" style="background:var(--A);color:#fff">A조 그림판</button>
     <button class="jmain" data-h="b" style="background:var(--B);color:#fff">B조 그림판</button>
     <button class="jmain" data-h="judge">진행자 (문제 내기·판정)</button>
@@ -367,8 +391,8 @@ function host(){
 
   /* --- 화면 --- */
   function qrSvg(url){try{const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag({cellSize:6,margin:1,scalable:true})}catch(e){return '<div style="padding:16px;font-size:16px;color:#333">QR을 만들지 못했어요.<br>아래 주소로 접속해 주세요.</div>'}}
-  const check='<svg aria-hidden="true" width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#1E6B45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
-  const top=right=>`<div class="tv-top"><div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#E8B54A" stroke-width="2.4" stroke-linejoin="round"><path d="M16 3l3.6 8 8.4.8-6.4 5.6 2 8.4L16 21.4 8.4 25.8l2-8.4L4 11.8l8.4-.8z"/></svg><span class="disp">캐치마인드 듀오</span></div><div style="display:flex;gap:14px;align-items:center">${right||''}<span class="pill"><span id="net" class="dot${online?' on':''}"></span>${LOCAL?'로컬 테스트':'연결'}</span><button class="ghost" id="fs" title="전체 화면 (F)">전체 화면</button></div></div>`;
+  const check='<svg aria-hidden="true" width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#28327A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  const top=right=>`<div class="tv-top"><div class="loc"><i></i><b>MAIN MATCH</b> · 캐치마인드 듀오</div><div style="display:flex;gap:14px;align-items:center">${right||''}<span class="pill"><span id="net" class="dot${online?' on':''}"></span>${LOCAL?'로컬 테스트':'연결'}</span><button class="ghost" id="fs" title="전체 화면 (F)">전체 화면</button></div></div>`;
 
   function render(){
     const key=H.phase+'|'+H.round;
@@ -380,7 +404,7 @@ function host(){
   }
   function jcard(t){
     const on=devOn(t),c=t==='A'?'var(--A)':'var(--B)';
-    return `<div class="jcard" style="${on?'':'box-shadow:0 0 0 6px '+c}"><div class="hd"><span class="disp nm" style="color:${c}">${esc(H.teams[t].name)}</span><span class="tag" style="${on?'background:#E4F1E8;color:#1E6B45':'background:#eee5d4;color:#5c5446'}">${on?'그림판 연결됨':'기다리는 중'}</span></div>
+    return `<div class="jcard" style="${on?'':'outline:2px solid '+c+';outline-offset:4px'}"><div class="hd"><span class="disp nm" style="color:${c}">${esc(H.teams[t].name)}</span><span class="tag" style="${on?'background:var(--i500);color:#fff':'border:1px solid #9DA3B8;color:#454953'}">${on?'그림판 연결됨':'기다리는 중'}</span></div>
       <div class="qr">${qrSvg(link('device',t))}${on?'<div class="done">'+check+'</div>':''}</div>
       <div style="font-size:24px;font-weight:700">${on?'준비 완료':esc(H.teams[t].name)+' 그림판 기기로 찍기'}</div></div>`;
   }
@@ -391,7 +415,7 @@ function host(){
     ${!IN_CLAUDE&&!/^https?:$/.test(location.protocol)&&!LOCAL?'<div class="warn">지금은 미리보기나 파일로 열려 있어서 폰이 접속할 수 없어요(QR이 동작하지 않음). 이 파일을 GitHub Pages나 Netlify에 올린 뒤 그 인터넷 주소로 열어 주세요.</div>':''}
     <div class="lobby">
       <div style="display:flex;flex-direction:column;justify-content:center;gap:34px">
-        <h1 class="disp">캐치마인드<br><span style="color:var(--gold)">듀오</span></h1>
+        <div class="lab" style="font-size:26px;color:var(--soft)">MAIN MATCH</div><h1 class="disp" style="font-size:132px">캐치마인드<br><span style="color:var(--B)">듀오</span></h1>
         <p class="lead">두 조에서 한 명씩 나와 같은 제시어를 계속 그려요.<br>차례마다 그림 위치가 섞여서 누구 그림인지 몰라요.</p>
         <ol class="rules">
           <li><b>1</b>조별 그림판 기기로 QR을 찍어 연결</li>
@@ -412,23 +436,23 @@ function host(){
   }
   function slot(t,side){
     const rev=H.phase==='reveal';const c=t==='A'?'var(--A)':'var(--B)';
-    const no=side==='L'?'①':'②';
-    return `<div class="board"><div class="blabel"><span class="disp no">그림 ${no}</span>${rev?`<span class="disp reveal-tag" style="font-size:40px;color:${c}">${esc(H.teams[t].name)} 그림</span>`:'<span style="color:var(--mute);font-size:22px">누구 그림일까요?</span>'}</div>
+    const no=side==='L'?'1':'2';
+    return `<div class="board"><div class="blabel"><span class="disp no" style="font-size:38px"><b class="cn">${no}</b>그림</span>${rev?`<span class="band reveal-tag" style="font-size:30px;background:${c}">${esc(H.teams[t].name)} 그림</span>`:'<span style="color:var(--mute);font-size:22px">누구 그림일까요?</span>'}</div>
       <div class="bwrap${rev?' '+t:''}"><canvas id="cv${t}" width="1000" height="1000"></canvas>${H.phase==='ready'?`<div class="over"><div class="disp c" id="cd">3</div><div style="font-size:30px">그리는 사람은 기기를 잡으세요</div></div>`:H.phase==='draw'&&now()<H.shuffleUntil?`<div class="over" style="background:var(--bg)"><div class="disp" style="font-size:56px">그림 섞는 중</div><div style="font-size:26px;color:var(--mute)">${esc(H.teams[H.turn].name)} 라운드 ${chance(H.turn)}</div></div>`:''}</div></div>`;
   }
   function hintHtml(){return [...H.prompt].map(ch=>ch===' '?'<i class="sp"></i>':'<i></i>').join('')}
   function midHtml(){
     const t=H.turn,c=t==='A'?'var(--A)':'var(--B)';
     const sc=`<div class="score"><div><div class="n">${esc(H.teams.A.name)}</div><div class="disp v" style="color:var(--A)">${H.teams.A.score}</div></div><div class="disp" style="font-size:40px;color:var(--mute)">:</div><div><div class="n">${esc(H.teams.B.name)}</div><div class="disp v" style="color:var(--B)">${H.teams.B.score}</div></div></div>`;
-    const log=`<div class="log">${H.log.map(l=>`<span style="color:${l.t==='A'?'#ffb48f':'#a9c3ff'}">${esc(H.teams[l.t].name)} 라운드${l.n||''} ${l.r==='O'?'정답':l.r==='X'?'✕':esc(l.r)}</span>`).join('')}</div>`;
+    const log=`<div class="log">${H.log.map(l=>`<span style="color:${l.t==='A'?'#3A47A8':'#7A5A28'}">${esc(H.teams[l.t].name)} 라운드${l.n||''} ${l.r==='O'?'정답':l.r==='X'?'✕':esc(l.r)}</span>`).join('')}</div>`;
     if(H.phase==='reveal'){
       const w=H.winner;
-      return `<div class="answer reveal-tag"><div class="s">정답</div><div class="disp t">${esc(H.prompt)}</div></div>
-        <div class="turn" style="background:${w?(w==='A'?'var(--A)':'var(--B)'):'var(--bg2)'}"><div class="disp t" style="font-size:48px">${w?esc(H.teams[w].name)+' +1':'아무도 못 맞혔어요'}</div></div>${sc}${log}
+      return `<div class="answer reveal-tag"><div class="s lab">ANSWER</div><div class="disp t">${esc(H.prompt)}</div></div>
+        <div><span class="band reveal-tag" style="font-size:40px;background:${w?(w==='A'?'var(--A)':'var(--B)'):'var(--soft)'}">${w?esc(H.teams[w].name)+' +1':'아무도 못 맞혔어요'}</span></div>${sc}${log}
         <div style="color:var(--mute);font-size:20px">진행자가 다음 문제로 넘겨요</div>`;
     }
-    return `<div><div class="disp timer" id="tm">${(H.secs||H.turnSecs)?fmt(H.phase==='draw'?(H.secs?H.endsAt-now():H.turnEnds-now()):(H.secs||H.turnSecs)*1000):'∞'}</div><div style="color:var(--mute);font-size:20px;margin-top:6px">문제 ${H.round} / ${H.total}</div></div>
-      <div class="turn" style="background:${c}"><div class="s">지금 맞힐 차례</div><div class="disp t">${esc(H.teams[t].name)}</div><div class="disp" style="font-size:36px">라운드 ${chance(t)}</div><div style="font-size:34px;letter-spacing:6px;margin-top:6px" aria-label="남은 기회">${Array.from({length:H.maxTries},(_,i)=>i<H.tries?'✕':'○').join('')}</div><div class="s" id="tt">${H.turnSecs&&H.secs?'라운드 '+fmt(H.phase==='draw'?H.turnEnds-now():H.turnSecs*1000):'남은 기회 '+(H.maxTries-H.tries)+'번'}</div></div>
+    return `<div><div class="tbox"><div class="tl lab">TIME</div><div class="disp timer" id="tm">${(H.secs||H.turnSecs)?fmt(H.phase==='draw'?(H.secs?H.endsAt-now():H.turnEnds-now()):(H.secs||H.turnSecs)*1000):'∞'}</div></div><div style="color:var(--mute);font-size:20px;margin-top:10px">문제 ${H.round} / ${H.total}</div></div>
+      <div class="turn" style="border-color:${c}"><div class="s lab">TURN · ROUND ${chance(t)}</div><div class="disp t" style="color:${c}">${esc(H.teams[t].name)}</div><div class="dms" role="img" aria-label="오답 ${H.tries}번, 남은 기회 ${H.maxTries-H.tries}번">${Array.from({length:H.maxTries},(_,i)=>`<i class="dm${i<H.tries?' used':''}"></i>`).join('')}</div><div class="s" id="tt">${H.turnSecs&&H.secs?'라운드 '+fmt(H.phase==='draw'?H.turnEnds-now():H.turnSecs*1000):'남은 기회 '+(H.maxTries-H.tries)+'번'}</div></div>
       ${sc}${log}
       <div style="color:var(--mute);font-size:18px">정답·오답은 진행자가 판정해요</div>`;
   }
@@ -474,7 +498,7 @@ function host(){
     const t=now();
     if(H.phase==='ready'){const r=H.readyEnds-t;const cd=$('#cd');if(cd)cd.textContent=Math.max(1,Math.ceil(r/1000-1)) ;if(r<=0)beginDraw()}
     else if(H.phase==='draw'){
-      const lim=H.secs||H.turnSecs;const r=H.secs?H.endsAt-t:H.turnSecs?H.turnEnds-t:0;const tm=$('#tm');if(tm){tm.textContent=lim?fmt(r):'∞';tm.classList.toggle('low',!!lim&&r<10000)}
+      const lim=H.secs||H.turnSecs;const r=H.secs?H.endsAt-t:H.turnSecs?H.turnEnds-t:0;const tm=$('#tm');if(tm){tm.textContent=lim?fmt(r):'∞';tm.classList.toggle('low',!!lim&&r<10000);tm.classList.toggle('mid',!!lim&&r>=10000&&r<30000)}
       const s=Math.ceil(r/1000);if(lim&&s<=5&&s>0&&s!==lastTick){lastTick=s;sfx.tick()}
       if(H.secs&&r<=0){H.phase='reveal';sfx.end();commit();return}
       if(H.turnSecs){const tr=H.turnEnds-t;const tt=$('#tt');if(tt&&H.secs)tt.textContent='라운드 '+fmt(tr);if(tr<=0){H.log.push({t:H.turn,r:'시간',n:chance(H.turn)});sfx.no();flip()}}
@@ -534,7 +558,7 @@ function device(){
     return `<div class="dbar"><div><div style="font-size:13px;color:var(--mute)">제시어</div><div class="disp pw">${esc(S.prompt)}</div></div><div class="disp tm" id="tm">${live?'':'끝'}</div></div>
       <div class="turnb" id="turnb"></div><div class="pad" id="pad"><canvas id="cv" width="1000" height="1000"></canvas>${live?'':`<div class="lock">${msg}</div>`}</div>
       <div class="tools"${live?'':' style="opacity:.4;pointer-events:none"'}>
-        <div class="colors" role="group" aria-label="색">${COLORS.map((c,i)=>`<button aria-label="색 ${i+1}" data-c="${c}" style="background:${c}" class="${!eraser&&c===color?'on':''}"></button>`).join('')}<button aria-label="지우개" id="er" class="tbtn${eraser?' on':''}" style="aspect-ratio:auto;border-radius:12px;min-height:34px;padding:0">${ico.er}</button></div>
+        <div class="colors" role="group" aria-label="색">${COLORS.map((c,i)=>`<button aria-label="색 ${i+1}" data-c="${c}" style="background:${c}" class="${!eraser&&c===color?'on':''}"></button>`).join('')}<button aria-label="지우개" id="er" class="tbtn${eraser?' on':''}" style="aspect-ratio:auto;border-radius:2px;min-height:34px;padding:0">${ico.er}</button></div>
         <div class="trow"><div class="sizes" role="group" aria-label="굵기">${SIZES.map((s,i)=>`<button aria-label="굵기 ${i+1}" data-s="${i}" class="${i===size?'on':''}"><i style="width:${Math.max(4,s/2.4)}px;height:${Math.max(4,s/2.4)}px"></i></button>`).join('')}</div>
           <button class="tbtn" id="un" aria-label="되돌리기">${ico.undo}</button><button class="tbtn" id="cl" aria-label="전체 지우기">${ico.tr}</button></div>
       </div>`;
@@ -629,14 +653,14 @@ function judge(){
         <div class="jsub"><button id="nx">다시 하기</button><button id="lb">대기실로</button></div>`;
       }
     }
-    const scores=S?['A','B'].map(k=>`<div class="sc"><span style="color:${k==='A'?'#ffb48f':'#a9c3ff'}">${esc(S.teams[k].name)}</span><span style="display:flex;align-items:center;gap:6px"><button aria-label="${esc(S.teams[k].name)} 점수 빼기" data-sc="${k}" data-d="-1">−</button><span class="disp v">${S.teams[k].score}</span><button aria-label="${esc(S.teams[k].name)} 점수 더하기" data-sc="${k}" data-d="1">+</button></span></div>`).join(''):'<p style="margin:0;color:var(--mute);font-size:15px">공용화면이 열리면 보여요</p>';
+    const scores=S?['A','B'].map(k=>`<div class="sc"><span style="color:${k==='A'?'#3A47A8':'#7A5A28'}">${esc(S.teams[k].name)}</span><span style="display:flex;align-items:center;gap:6px"><button aria-label="${esc(S.teams[k].name)} 점수 빼기" data-sc="${k}" data-d="-1">−</button><span class="disp v">${S.teams[k].score}</span><button aria-label="${esc(S.teams[k].name)} 점수 더하기" data-sc="${k}" data-d="1">+</button></span></div>`).join(''):'<p style="margin:0;color:var(--mute);font-size:15px">공용화면이 열리면 보여요</p>';
     const queue=S?`<form class="qadd" id="qf"><input id="qi" maxlength="30" placeholder="문제 입력 후 Enter" autocomplete="off" aria-label="문제 입력"><button>추가</button></form>
         <ol class="qlist">${S.queue.map((q,i)=>`<li><span>${i+1}. ${esc(q)}</span><button aria-label="${esc(q)} 삭제" data-dq="${i}">✕</button></li>`).join('')||'<li style="color:var(--mute)">준비한 문제가 없어요</li>'}</ol>
         <label class="chk"><input type="checkbox" id="ud"${S.useDefault?' checked':''}> 준비한 문제가 없으면 기본 성탄 제시어 사용</label>`:'<p style="margin:0;color:var(--mute);font-size:15px">공용화면이 열리면 문제를 넣을 수 있어요</p>';
     const links=`<div class="sec"><h3>QR이 안 될 때 · 주소 복사</h3>
       <div class="jsub"><button data-cp="${esc(devLink('A'))}">A조 그림판 주소</button><button data-cp="${esc(devLink('B'))}">B조 그림판 주소</button></div>
       <button class="tvopen" data-cp="${esc(jLink)}" style="width:100%">진행자 폰 주소 (판정을 폰으로 할 때)</button></div>`;
-    app.innerHTML=`<div class="con"><div class="ph-top" style="font-size:16px"><span style="display:flex;align-items:center;gap:10px"><span class="disp" style="font-size:24px;color:var(--paper)">캐치마인드 <span style="color:var(--gold)">듀오</span></span><span class="teamchip" style="background:var(--bg2)">진행자 화면</span></span>
+    app.innerHTML=`<div class="con"><div class="ph-top" style="font-size:16px"><span style="display:flex;align-items:center;gap:10px"><span class="disp" style="font-size:24px;color:var(--paper)">캐치마인드 <span style="color:var(--B)">듀오</span></span><span class="teamchip" style="background:var(--bg2);color:var(--paper);border:1px solid var(--hl)">진행자 화면</span></span>
       <span style="display:flex;align-items:center;gap:12px"><span><span class="dot${online&&S?' on':''}"></span> ${S?'공용화면 연결됨 · 문제 '+S.round+'/'+S.total:'공용화면 없음'}</span>${S&&S.phase!=='lobby'?'<button class="tvopen" id="rs" style="background:var(--bg2);color:var(--paper)">전체 게임 다시 시작</button>':''}<span></span>${tvBtn('공용화면 열기')}</span></div>
       <div class="cgrid"><div class="jx">${main}</div>
       <div class="jx"><div class="sec"><h3>점수</h3>${scores}</div><div class="sec"><h3>문제 내기 · 위에서부터 차례로 출제 (TV에는 안 보여요)</h3>${queue}</div>${links}
