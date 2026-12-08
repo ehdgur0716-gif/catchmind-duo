@@ -553,7 +553,7 @@ function device(){
     const pos=e=>{const b=cv.getBoundingClientRect();return[Math.round(Math.min(1,Math.max(0,(e.clientX-b.left)/b.width))*10000)/10000,Math.round(Math.min(1,Math.max(0,(e.clientY-b.top)/b.height))*10000)/10000]};
     cv.onpointerdown=e=>{if(!S||S.phase!=='draw')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
       cur={id:round+'-'+(++seq)+'-'+rid(3),c:eraser?'#FFFFFF':color,w:eraser?SIZES[size]*1.6:SIZES[size],pts:[pos(e)]};mine.push(cur);pending=cur.pts.slice();drawStroke(ctx,cur,0);flush()};
-    cv.onpointermove=e=>{if(!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const from=cur.pts.length;for(const ev of evs){const p=pos(ev);cur.pts.push(p);pending.push(p)}drawStroke(ctx,cur,from)};
+    cv.onpointermove=e=>{if(!cur)return;e.preventDefault();let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];const from=cur.pts.length;for(const ev of evs){const p=pos(ev);cur.pts.push(p);pending.push(p)}drawStroke(ctx,cur,from)};
     const up=()=>{if(!cur)return;flush();cur=null};
     cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=up;
   }
