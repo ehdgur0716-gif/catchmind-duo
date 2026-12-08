@@ -256,7 +256,7 @@ function host(){
   store.set('cmd-last-room',room);
   const KEY='cmd-host-'+room;
   const saved=store.get(KEY,null);
-  const H=Object.assign({phase:'lobby',round:0,total:5,secs:90,turnSecs:0,askedQ:[],shuffleUntil:0,tries:0,maxTries:5,
+  const H=Object.assign({phase:'lobby',round:0,total:5,secs:0,turnSecs:90,askedQ:[],shuffleUntil:0,tries:0,maxTries:5,
     teams:{A:{name:'A조',score:0},B:{name:'B조',score:0}},queue:[],useDefault:false,used:[],
     prompt:'',left:'A',turn:'A',endsAt:0,readyEnds:0,turnEnds:0,winner:null,log:[]},saved||{});
   if(H.phase!=='lobby'&&H.phase!=='final'){H.phase='reveal'}
@@ -279,7 +279,7 @@ function host(){
   function stateMsg(){
     const live=H.phase==='ready'||H.phase==='draw'||H.phase==='reveal';
     return{t:'state',phase:H.phase,round:H.round,total:H.total,prompt:live?H.prompt:'',
-      remain:H.phase==='draw'?H.endsAt-now():H.phase==='ready'?H.readyEnds-now():0,
+      remain:H.phase==='draw'?(H.secs?H.endsAt-now():H.turnSecs?H.turnEnds-now():0):H.phase==='ready'?H.readyEnds-now():0,
       turn:H.turn,tries:H.tries,maxTries:H.maxTries,turnRemain:H.turnSecs&&H.phase==='draw'?H.turnEnds-now():0,
       teams:H.teams,counts:{A:strokes.A.length,B:strokes.B.length},
       cids:{A:dev.A.cid,B:dev.B.cid},devs:{A:devOn('A'),B:devOn('B')},
@@ -355,8 +355,9 @@ function host(){
       else if(a==='reset')resetAll();
       else if(a==='set'&&H.phase==='lobby'){
         if([3,5,7,10].includes(+m.total))H.total=+m.total;
-        if([60,90,120,180].includes(+m.secs))H.secs=+m.secs;
-        if([0,10,15,20,30].includes(+m.turnSecs))H.turnSecs=+m.turnSecs;
+        if([0,180,300,600].includes(+m.secs))H.secs=+m.secs;
+        if([0,30,60,90,120,180].includes(+m.turnSecs))H.turnSecs=+m.turnSecs;
+        if([1,2,3,4,5,7,10].includes(+m.maxTries))H.maxTries=+m.maxTries;
         if(typeof m.nameA==='string')H.teams.A.name=m.nameA.trim().slice(0,8)||'A조';
         if(typeof m.nameB==='string')H.teams.B.name=m.nameB.trim().slice(0,8)||'B조';
         commit();
@@ -395,14 +396,14 @@ function host(){
         <ol class="rules">
           <li><b>1</b>조별 그림판 기기로 QR을 찍어 연결</li>
           <li><b>2</b>제시어는 그리는 사람 기기에만 떠요</li>
-          <li><b>3</b>한 라운드엔 한 조만 맞혀요 · 기회 5번 (A조 라운드1 → B조 라운드1 → …)</li>
+          <li><b>3</b>한 라운드엔 한 조만 맞혀요 · 기회 ${H.maxTries}번 (A조 라운드1 → B조 라운드1 → …)</li>
           <li><b>4</b>상대 조 차례엔 헷갈리게 그려도 OK · 판정은 진행자</li>
         </ol>
       </div>
       <div class="joins">${jcard('A')}${jcard('B')}</div>
     </div>
     <div class="lob-bot">
-      <div class="sets"><span class="pill">문제 ${H.total}개</span><span class="pill">그리기 ${H.secs}초</span><span class="pill">차례 제한 ${H.turnSecs?H.turnSecs+'초':'없음'}</span><span class="pill">준비된 문제 ${H.queue.length}개${H.useDefault?' + 기본 제시어':''}</span></div>
+      <div class="sets"><span class="pill">문제 ${H.total}개</span><span class="pill">라운드당 ${H.turnSecs?H.turnSecs+'초':'시간 제한 없음'}</span><span class="pill">기회 ${H.maxTries}번</span><span class="pill">${H.secs?'문제당 '+(H.secs/60)+'분':'문제당 시간 제한 없음'}</span><span class="pill">준비된 문제 ${H.queue.length}개${H.useDefault?' + 기본 제시어':''}</span></div>
       <div style="display:flex;gap:20px;align-items:center"><span style="font-size:20px;color:var(--mute)">설정과 문제는 진행자 화면에서</span>
         <button class="big" id="go"${canStart()?'':' disabled'}>${both?'게임 시작':'기기 연결 전 · 그래도 시작'}</button>
       </div>
@@ -426,8 +427,8 @@ function host(){
         <div class="turn" style="background:${w?(w==='A'?'var(--A)':'var(--B)'):'var(--bg2)'}"><div class="disp t" style="font-size:48px">${w?esc(H.teams[w].name)+' +1':'아무도 못 맞혔어요'}</div></div>${sc}${log}
         <div style="color:var(--mute);font-size:20px">진행자가 다음 문제로 넘겨요</div>`;
     }
-    return `<div><div class="disp timer" id="tm">${fmt(H.phase==='draw'?H.endsAt-now():H.secs*1000)}</div><div style="color:var(--mute);font-size:20px;margin-top:6px">문제 ${H.round} / ${H.total}</div></div>
-      <div class="turn" style="background:${c}"><div class="s">지금 맞힐 차례</div><div class="disp t">${esc(H.teams[t].name)}</div><div class="disp" style="font-size:36px">라운드 ${chance(t)}</div><div style="font-size:34px;letter-spacing:6px;margin-top:6px" aria-label="남은 기회">${Array.from({length:H.maxTries},(_,i)=>i<H.tries?'✕':'○').join('')}</div><div class="s" id="tt">${H.turnSecs?fmt(H.phase==='draw'?H.turnEnds-now():H.turnSecs*1000):'남은 기회 '+(H.maxTries-H.tries)+'번'}</div></div>
+    return `<div><div class="disp timer" id="tm">${(H.secs||H.turnSecs)?fmt(H.phase==='draw'?(H.secs?H.endsAt-now():H.turnEnds-now()):(H.secs||H.turnSecs)*1000):'∞'}</div><div style="color:var(--mute);font-size:20px;margin-top:6px">문제 ${H.round} / ${H.total}</div></div>
+      <div class="turn" style="background:${c}"><div class="s">지금 맞힐 차례</div><div class="disp t">${esc(H.teams[t].name)}</div><div class="disp" style="font-size:36px">라운드 ${chance(t)}</div><div style="font-size:34px;letter-spacing:6px;margin-top:6px" aria-label="남은 기회">${Array.from({length:H.maxTries},(_,i)=>i<H.tries?'✕':'○').join('')}</div><div class="s" id="tt">${H.turnSecs&&H.secs?'라운드 '+fmt(H.phase==='draw'?H.turnEnds-now():H.turnSecs*1000):'남은 기회 '+(H.maxTries-H.tries)+'번'}</div></div>
       ${sc}${log}
       <div style="color:var(--mute);font-size:18px">정답·오답은 진행자가 판정해요</div>`;
   }
@@ -473,10 +474,10 @@ function host(){
     const t=now();
     if(H.phase==='ready'){const r=H.readyEnds-t;const cd=$('#cd');if(cd)cd.textContent=Math.max(1,Math.ceil(r/1000-1)) ;if(r<=0)beginDraw()}
     else if(H.phase==='draw'){
-      const r=H.endsAt-t;const tm=$('#tm');if(tm){tm.textContent=fmt(r);tm.classList.toggle('low',r<10000)}
-      const s=Math.ceil(r/1000);if(s<=5&&s>0&&s!==lastTick){lastTick=s;sfx.tick()}
-      if(r<=0){H.phase='reveal';sfx.end();commit();return}
-      if(H.turnSecs){const tr=H.turnEnds-t;const tt=$('#tt');if(tt)tt.textContent=fmt(tr);if(tr<=0){H.log.push({t:H.turn,r:'시간',n:chance(H.turn)});sfx.no();flip()}}
+      const lim=H.secs||H.turnSecs;const r=H.secs?H.endsAt-t:H.turnSecs?H.turnEnds-t:0;const tm=$('#tm');if(tm){tm.textContent=lim?fmt(r):'∞';tm.classList.toggle('low',!!lim&&r<10000)}
+      const s=Math.ceil(r/1000);if(lim&&s<=5&&s>0&&s!==lastTick){lastTick=s;sfx.tick()}
+      if(H.secs&&r<=0){H.phase='reveal';sfx.end();commit();return}
+      if(H.turnSecs){const tr=H.turnEnds-t;const tt=$('#tt');if(tt&&H.secs)tt.textContent='라운드 '+fmt(tr);if(tr<=0){H.log.push({t:H.turn,r:'시간',n:chance(H.turn)});sfx.no();flip()}}
     }
   },200);
   setInterval(()=>{send();if(H.phase==='lobby'){const k=devOn('A')+','+devOn('B');if(k!==host._k){host._k=k;render()}}},1000);
@@ -541,7 +542,7 @@ function device(){
   function upd(){
     if(!S)return;
     const r=remain-(Date.now()-remainAt);
-    const tm=$('#tm');if(tm&&S.phase==='draw')tm.textContent=fmt(r);
+    const tm=$('#tm');if(tm&&S.phase==='draw')tm.textContent=remain?fmt(r):'';
     const rc=$('#rc');if(rc&&S.phase==='ready')rc.textContent=Math.max(1,Math.ceil(r/1000-1))+'';
     const tb=$('#turnb');if(tb){if(S.phase!=='draw'){tb.style.display='none'}else{tb.style.display='';const mine=S.turn===team;tb.className='turnb '+(mine?'mine':'theirs');tb.textContent=mine?'우리 조가 맞히는 중 · 알아보기 쉽게 그리세요':'상대 조가 맞히는 중 · 헷갈리게 그려도 돼요'}}
   }
@@ -592,7 +593,7 @@ function judge(){
   function paint(){
     const app=document.getElementById('app');
     const typing=document.activeElement&&document.activeElement.id==='qi';
-    const key=JSON.stringify(S&&[S.phase,S.round,S.turn,S.teams,S.log,S.queue,S.useDefault,S.devs,S.prompt,S.total,S.secs,S.turnSecs,S.tries])+online;
+    const key=JSON.stringify(S&&[S.phase,S.round,S.turn,S.teams,S.log,S.queue,S.useDefault,S.devs,S.prompt,S.total,S.secs,S.turnSecs,S.tries,S.maxTries])+online;
     if(key===lastKey){upd();return}
     lastKey=key;
     const keep=$('#qi')?$('#qi').value:'';
@@ -619,8 +620,9 @@ function judge(){
           <label>A조 이름<input id="nA" maxlength="8" value="${esc(S.teams.A.name)}"></label>
           <label>B조 이름<input id="nB" maxlength="8" value="${esc(S.teams.B.name)}"></label>
           <label>문제 수${sel('sR',[3,5,7,10],S.total,x=>x+'개')}</label>
-          <label>그리기 시간${sel('sS',[60,90,120,180],S.secs,x=>x+'초')}</label>
-          <label>차례당 제한${sel('sT',[0,10,15,20,30],S.turnSecs,x=>x?x+'초':'없음')}</label></div>
+          <label>라운드당 제한 시간${sel('sT',[0,30,60,90,120,180],S.turnSecs,x=>x?x+'초':'제한 없음')}</label>
+          <label>라운드당 기회${sel('sC',[1,2,3,4,5,7,10],S.maxTries||5,x=>x+'번')}</label>
+          <label>문제당 전체 시간${sel('sS',[0,180,300,600],S.secs,x=>x?x/60+'분':'제한 없음')}</label></div>
         <button class="jmain" id="nx">게임 시작 (Space)</button>`;
       }else if(p==='final'){
         main=`<div class="pcard"><div class="s">최종 결과</div><div class="disp t" style="font-size:40px">${esc(S.teams.A.name)} ${S.teams.A.score} : ${S.teams.B.score} ${esc(S.teams.B.name)}</div></div>
@@ -645,8 +647,8 @@ function judge(){
     document.querySelectorAll('[data-sc]').forEach(e=>e.onclick=()=>cmd('score',{team:e.dataset.sc,d:+e.dataset.d}));
     document.querySelectorAll('[data-dq]').forEach(e=>e.onclick=()=>cmd('delq',{i:+e.dataset.dq}));
     document.querySelectorAll('[data-cp]').forEach(e=>e.onclick=()=>{const t=e.textContent;const done=()=>{e.textContent='복사됨';setTimeout(()=>e.textContent=t,1500)};try{navigator.clipboard.writeText(e.dataset.cp).then(done,()=>{e.textContent=e.dataset.cp})}catch(x){e.textContent=e.dataset.cp}});
-    const setv=()=>cmd('set',{nameA:$('#nA').value,nameB:$('#nB').value,total:+$('#sR').value,secs:+$('#sS').value,turnSecs:+$('#sT').value});
-    ['#nA','#nB','#sR','#sS','#sT'].forEach(id=>{const e=$(id);if(e)e.onchange=setv});
+    const setv=()=>cmd('set',{nameA:$('#nA').value,nameB:$('#nB').value,total:+$('#sR').value,secs:+$('#sS').value,turnSecs:+$('#sT').value,maxTries:+$('#sC').value});
+    ['#nA','#nB','#sR','#sS','#sT','#sC'].forEach(id=>{const e=$(id);if(e)e.onchange=setv});
     const ud=$('#ud');if(ud)ud.onchange=e=>cmd('usedef',{v:e.target.checked});
     const qi=$('#qi');if(qi){qi.value=keep;if(typing)qi.focus();
       $('#qf').onsubmit=e=>{e.preventDefault();const v=qi.value.trim();if(v){cmd('addq',{v});qi.value='';qi.focus()}}}
@@ -658,7 +660,7 @@ function judge(){
     if(k==='o')cmd('ok');else if(k==='x')cmd('no');else if(k==='p')cmd('pass');else if(k==='e')cmd('end');
     else if(k===' '||k==='enter'){if(e.target.closest&&e.target.closest('button,a'))return;e.preventDefault();if(S.phase!=='draw'&&S.phase!=='ready')cmd('next')}
   });
-  function upd(){if(!S)return;const el=Date.now()-remainAt;const tm=$('#tm');if(tm)tm.textContent=S.phase==='ready'?'준비':fmt(remain-el);const tt=$('#tt');if(tt)tt.textContent=S.turnRemain?'차례 '+fmt(tRemain-el):''}
+  function upd(){if(!S)return;const el=Date.now()-remainAt;const tm=$('#tm');if(tm)tm.textContent=S.phase==='ready'?'준비':remain?fmt(remain-el):'';const tt=$('#tt');if(tt)tt.textContent=S.turnRemain&&S.secs?'라운드 '+fmt(tRemain-el):''}
   setInterval(upd,250);
   paint();
 }
