@@ -274,7 +274,7 @@ function host(){
   addEventListener('resize',fit);fit();
 
   function now(){return Date.now()}
-  function devOn(t){return now()-dev[t].seen<6000}
+  function devOn(t){return now()-dev[t].seen<9000}
   function stateMsg(){
     const live=H.phase==='ready'||H.phase==='draw'||H.phase==='reveal';
     return{t:'state',phase:H.phase,round:H.round,total:H.total,prompt:live?H.prompt:'',
@@ -489,7 +489,7 @@ function device(){
   const tc=team==='A'?'var(--A)':'var(--B)';
   const bus=makeBus(room,(ch,m)=>{if(ch==='h')onState(m)},ok=>{online=ok;if(ok)join();paint()});
   function join(){bus.send('d',{t:'join',team,cid})}
-  setInterval(()=>{if(online&&(!S||!S.devs||!S.devs[team]))join()},3000);
+  setInterval(()=>{if(online)join()},2500);
   function onState(m){
     if(m.t==='hello'){join();return}
     if(m.t!=='state')return;
