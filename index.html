@@ -256,7 +256,7 @@ function host(){
   store.set('cmd-last-room',room);
   const KEY='cmd-host-'+room;
   const saved=store.get(KEY,null);
-  const H=Object.assign({phase:'lobby',round:0,total:5,secs:90,turnSecs:20,askedQ:[],shuffleUntil:0,
+  const H=Object.assign({phase:'lobby',round:0,total:5,secs:90,turnSecs:0,askedQ:[],shuffleUntil:0,tries:0,maxTries:5,
     teams:{A:{name:'A조',score:0},B:{name:'B조',score:0}},queue:[],useDefault:false,used:[],
     prompt:'',left:'A',turn:'A',endsAt:0,readyEnds:0,turnEnds:0,winner:null,log:[]},saved||{});
   if(H.phase!=='lobby'&&H.phase!=='final'){H.phase='reveal'}
@@ -280,7 +280,7 @@ function host(){
     const live=H.phase==='ready'||H.phase==='draw'||H.phase==='reveal';
     return{t:'state',phase:H.phase,round:H.round,total:H.total,prompt:live?H.prompt:'',
       remain:H.phase==='draw'?H.endsAt-now():H.phase==='ready'?H.readyEnds-now():0,
-      turn:H.turn,turnRemain:H.turnSecs&&H.phase==='draw'?H.turnEnds-now():0,
+      turn:H.turn,tries:H.tries,maxTries:H.maxTries,turnRemain:H.turnSecs&&H.phase==='draw'?H.turnEnds-now():0,
       teams:H.teams,counts:{A:strokes.A.length,B:strokes.B.length},
       cids:{A:dev.A.cid,B:dev.B.cid},devs:{A:devOn('A'),B:devOn('B')},
       winner:H.winner,log:H.log,queue:H.queue,useDefault:H.useDefault,secs:H.secs,turnSecs:H.turnSecs,left:H.phase==='reveal'?H.left:null};
@@ -308,7 +308,7 @@ function host(){
     H.round++;H.prompt=p;
     H.left=Math.random()<.5?'A':'B';           // 매 라운드 좌우 배치 랜덤
     H.turn='A';                                 // 매 문제: A조 라운드1 → B조 라운드1 → A조 라운드2 …
-    strokes.A=[];strokes.B=[];H.winner=null;H.log=[];
+    strokes.A=[];strokes.B=[];H.winner=null;H.log=[];H.tries=0;
     H.shuffleUntil=0;H.phase='ready';H.readyEnds=now()+4000;commit();
   }
   function beginDraw(){H.phase='draw';H.endsAt=now()+H.secs*1000;H.turnEnds=now()+H.turnSecs*1000;sfx.start();commit()}
@@ -317,9 +317,9 @@ function host(){
     if(H.phase!=='draw')return;
     const t=H.turn;
     if(ok){H.teams[t].score++;H.winner=t;H.log.push({t,r:'O',n:chance(t)});sfx.ok();H.phase='reveal';commit();return}
-    H.log.push({t,r:'X',n:chance(t)});sfx.no();flip();
+    H.tries++;sfx.no();if(H.tries>=H.maxTries){H.log.push({t,r:'실패',n:chance(t)});flip()}else commit();
   }
-  function flip(){H.turn=OTHER(H.turn);H.turnEnds=now()+H.turnSecs*1000;H.left=Math.random()<.5?'A':'B';H.shuffleUntil=now()+1500;commit()}
+  function flip(){H.tries=0;H.turn=OTHER(H.turn);H.turnEnds=now()+H.turnSecs*1000;H.left=Math.random()<.5?'A':'B';H.shuffleUntil=now()+1500;commit()}
   function pass(){if(H.phase!=='draw')return;H.log.push({t:H.turn,r:'패스',n:chance(H.turn)});flip()}
   function endRound(){if(H.phase==='draw'||H.phase==='ready'){H.phase='reveal';sfx.end();commit()}}
   function commit(){save();render();send()}
@@ -395,7 +395,7 @@ function host(){
         <ol class="rules">
           <li><b>1</b>조별 그림판 기기로 QR을 찍어 연결</li>
           <li><b>2</b>제시어는 그리는 사람 기기에만 떠요</li>
-          <li><b>3</b>A조 라운드1 → B조 라운드1 → A조 라운드2 … 순서로 정답 기회</li>
+          <li><b>3</b>한 라운드엔 한 조만 맞혀요 · 기회 5번 (A조 라운드1 → B조 라운드1 → …)</li>
           <li><b>4</b>상대 조 차례엔 헷갈리게 그려도 OK · 판정은 진행자</li>
         </ol>
       </div>
@@ -427,7 +427,7 @@ function host(){
         <div style="color:var(--mute);font-size:20px">진행자가 다음 문제로 넘겨요</div>`;
     }
     return `<div><div class="disp timer" id="tm">${fmt(H.phase==='draw'?H.endsAt-now():H.secs*1000)}</div><div style="color:var(--mute);font-size:20px;margin-top:6px">문제 ${H.round} / ${H.total}</div></div>
-      <div class="turn" style="background:${c}"><div class="s">지금 맞힐 차례</div><div class="disp t">${esc(H.teams[t].name)}</div><div class="disp" style="font-size:36px">라운드 ${chance(t)}</div><div class="s" id="tt">${H.turnSecs?fmt(H.phase==='draw'?H.turnEnds-now():H.turnSecs*1000):'한 번씩 외치기'}</div></div>
+      <div class="turn" style="background:${c}"><div class="s">지금 맞힐 차례</div><div class="disp t">${esc(H.teams[t].name)}</div><div class="disp" style="font-size:36px">라운드 ${chance(t)}</div><div style="font-size:34px;letter-spacing:6px;margin-top:6px" aria-label="남은 기회">${Array.from({length:H.maxTries},(_,i)=>i<H.tries?'✕':'○').join('')}</div><div class="s" id="tt">${H.turnSecs?fmt(H.phase==='draw'?H.turnEnds-now():H.turnSecs*1000):'남은 기회 '+(H.maxTries-H.tries)+'번'}</div></div>
       ${sc}${log}
       <div style="color:var(--mute);font-size:18px">정답·오답은 진행자가 판정해요</div>`;
   }
@@ -592,7 +592,7 @@ function judge(){
   function paint(){
     const app=document.getElementById('app');
     const typing=document.activeElement&&document.activeElement.id==='qi';
-    const key=JSON.stringify(S&&[S.phase,S.round,S.turn,S.teams,S.log,S.queue,S.useDefault,S.devs,S.prompt,S.total,S.secs,S.turnSecs])+online;
+    const key=JSON.stringify(S&&[S.phase,S.round,S.turn,S.teams,S.log,S.queue,S.useDefault,S.devs,S.prompt,S.total,S.secs,S.turnSecs,S.tries])+online;
     if(key===lastKey){upd();return}
     lastKey=key;
     const keep=$('#qi')?$('#qi').value:'';
@@ -605,9 +605,9 @@ function judge(){
       const p=S.phase,t=S.turn,tc=t==='A'?'var(--A)':'var(--B)';
       if(p==='draw'||p==='ready'){
         main=`<div class="pcard"><div class="s">이번 제시어 · 문제 ${S.round}/${S.total}</div><div class="disp t">${esc(S.prompt)}</div></div>
-        <div class="dbar"><div><div style="font-size:13px;color:var(--mute)">맞힐 차례</div><div class="disp" style="font-size:30px;color:${tc}">${esc(S.teams[t].name)} 라운드${(S.log||[]).filter(l=>l.t===t).length+1}</div></div><div style="text-align:right"><div class="disp tm" id="tm">-</div><div style="font-size:13px;color:var(--mute)" id="tt"></div></div></div>
-        <div class="jbtns"><button style="background:var(--ok)" id="o"${p==='draw'?'':' disabled'}>정답 O</button><button style="background:var(--no)" id="x"${p==='draw'?'':' disabled'}>오답 X</button></div>
-        <div class="jsub"><button id="ps"${p==='draw'?'':' disabled'}>차례 넘기기 (P)</button><button id="en">라운드 끝내기 (E)</button></div>
+        <div class="dbar"><div><div style="font-size:13px;color:var(--mute)">맞힐 차례</div><div class="disp" style="font-size:30px;color:${tc}">${esc(S.teams[t].name)} 라운드${(S.log||[]).filter(l=>l.t===t).length+1}</div><div style="font-size:15px;color:var(--soft);margin-top:2px">기회 ${(S.maxTries||5)-(S.tries||0)}번 남음 · 오답 ${S.tries||0}</div></div><div style="text-align:right"><div class="disp tm" id="tm">-</div><div style="font-size:13px;color:var(--mute)" id="tt"></div></div></div>
+        <div class="jbtns"><button style="background:var(--ok)" id="o"${p==='draw'?'':' disabled'}>정답 O</button><button style="background:var(--no)" id="x"${p==='draw'?'':' disabled'}>오답 X <span style="font-size:18px">${S.tries||0}/${S.maxTries||5}</span></button></div>
+        <div class="jsub"><button id="ps"${p==='draw'?'':' disabled'}>상대 조로 넘기기 (P)</button><button id="en">라운드 끝내기 (E)</button></div>
         <div class="log" style="justify-content:flex-start">${(S.log||[]).map(l=>`<span>${esc(S.teams[l.t].name)} 라운드${l.n||''} ${l.r==='O'?'정답':l.r==='X'?'✕':esc(l.r)}</span>`).join('')}</div>`;
       }else if(p==='reveal'){
         main=`<div class="pcard"><div class="s">문제 ${S.round} 정답</div><div class="disp t">${esc(S.prompt)}</div><div style="margin-top:6px;font-size:18px">${S.winner?esc(S.teams[S.winner].name)+' 정답':'아무도 못 맞힘'}</div></div>
@@ -635,13 +635,13 @@ function judge(){
       <div class="jsub"><button data-cp="${esc(devLink('A'))}">A조 그림판 주소</button><button data-cp="${esc(devLink('B'))}">B조 그림판 주소</button></div>
       <button class="tvopen" data-cp="${esc(jLink)}" style="width:100%">진행자 폰 주소 (판정을 폰으로 할 때)</button></div>`;
     app.innerHTML=`<div class="con"><div class="ph-top" style="font-size:16px"><span style="display:flex;align-items:center;gap:10px"><span class="disp" style="font-size:24px;color:var(--paper)">캐치마인드 <span style="color:var(--gold)">듀오</span></span><span class="teamchip" style="background:var(--bg2)">진행자 화면</span></span>
-      <span style="display:flex;align-items:center;gap:12px"><span><span class="dot${online&&S?' on':''}"></span> ${S?'공용화면 연결됨 · 문제 '+S.round+'/'+S.total:'공용화면 없음'}</span>${S&&S.phase!=='lobby'?'<button class="tvopen" id="rs" style="background:var(--bg2);color:var(--paper)">처음부터 다시</button>':''}<span></span>${tvBtn('공용화면 열기')}</span></div>
+      <span style="display:flex;align-items:center;gap:12px"><span><span class="dot${online&&S?' on':''}"></span> ${S?'공용화면 연결됨 · 문제 '+S.round+'/'+S.total:'공용화면 없음'}</span>${S&&S.phase!=='lobby'?'<button class="tvopen" id="rs" style="background:var(--bg2);color:var(--paper)">전체 게임 다시 시작</button>':''}<span></span>${tvBtn('공용화면 열기')}</span></div>
       <div class="cgrid"><div class="jx">${main}</div>
       <div class="jx"><div class="sec"><h3>점수</h3>${scores}</div><div class="sec"><h3>문제 내기 · 위에서부터 차례로 출제 (TV에는 안 보여요)</h3>${queue}</div>${links}
       <p style="margin:0;font-size:13px;color:var(--mute)">단축키: O 정답 · X 오답 · P 차례 넘기기 · E 라운드 끝내기 · Space 시작/다음</p></div></div></div>`;
     const b=(id,f)=>{const e=$(id);if(e)e.onclick=f};
     b('#o',()=>cmd('ok'));b('#x',()=>cmd('no'));b('#ps',()=>cmd('pass'));b('#en',()=>cmd('end'));b('#nx',()=>cmd('next'));b('#lb',()=>cmd('lobby'));
-    const rs=$('#rs');if(rs){let armed=0;rs.onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();rs.textContent='한 번 더 누르면 초기화';setTimeout(()=>{if(rs.isConnected)rs.textContent='처음부터 다시'},3000);return}cmd('reset')}}
+    const rs=$('#rs');if(rs){let armed=0;rs.onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();rs.textContent='한 번 더 누르면 초기화';setTimeout(()=>{if(rs.isConnected)rs.textContent='전체 게임 다시 시작'},3000);return}cmd('reset')}}
     document.querySelectorAll('[data-sc]').forEach(e=>e.onclick=()=>cmd('score',{team:e.dataset.sc,d:+e.dataset.d}));
     document.querySelectorAll('[data-dq]').forEach(e=>e.onclick=()=>cmd('delq',{i:+e.dataset.dq}));
     document.querySelectorAll('[data-cp]').forEach(e=>e.onclick=()=>{const t=e.textContent;const done=()=>{e.textContent='복사됨';setTimeout(()=>e.textContent=t,1500)};try{navigator.clipboard.writeText(e.dataset.cp).then(done,()=>{e.textContent=e.dataset.cp})}catch(x){e.textContent=e.dataset.cp}});
