@@ -33,7 +33,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- TV ---------- */
-#tv{position:fixed;inset:0;overflow:hidden;background:repeating-linear-gradient(0deg,rgba(10,14,31,.025) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(10,14,31,.10) 100%),var(--steel)}
+#tv{position:fixed;inset:0;overflow:hidden;background:var(--tvbg)}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;padding:40px 64px;display:flex;flex-direction:column;gap:28px}
 .tv-top{display:flex;justify-content:space-between;align-items:center;gap:24px;height:72px}
 .brand{display:flex;align-items:center;gap:14px;font-size:30px}
@@ -162,6 +162,11 @@ a.jmain{color:#221a05}
 .form label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px;color:var(--soft)}
 .form input,.form select{height:44px;border-radius:2px;border:0;padding:0 12px;font-size:16px;background:var(--bg);color:var(--paper);width:170px}
 
+/* 다크 모드 (진행자 화면에서 선택) */
+:root[data-theme=dark]{--bg:#0A0E1F;--bg2:#141A3A;--card:#E6E8F2;--steel:#2C303A;--line:#454953;--hl:rgba(238,240,247,.35);--panel:rgba(10,14,31,.78);--paper:#E6E8F2;--mute:#8C93AD;--soft:#C3C8DA;--A:#6C7BEA;--B:#B8955A;--noText:#E3646B;--Atx:#A9B3F5;--Btx:#D8BC86;--tvbg:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%),#2C303A}
+:root[data-theme=dark] .teamchip,:root[data-theme=dark] .band{color:var(--ink)}
+:root{--Atx:#3A47A8;--Btx:#7A5A28;--tvbg:repeating-linear-gradient(0deg,rgba(10,14,31,.025) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(10,14,31,.10) 100%),#E4E7EF}
+.bonus{border:2px solid var(--gold)!important}.turnb.bonus{background:var(--gold);color:var(--ink)}
 /* 밝은 판 보정 */
 .over{color:#EEF0F7}
 .tbox .tl{border-bottom:1px solid var(--hl)}.tbox .timer{color:#fff}.timer.mid{color:#E2C48A}.timer.low{color:#FF8A90}
@@ -169,8 +174,8 @@ a.jmain{color:#221a05}
 .pcard,.answer,.jcard,.modal .box{background:var(--card);color:var(--ink);border:1px solid var(--hl)}
 .qadd input{background:var(--card);border:1px solid var(--hl)}.qadd button{background:var(--ink);color:#fff}
 .tbtn{border:1px solid var(--hl)}.tbtn.on{background:var(--A);color:#fff}
-.sizes button{border:1px solid var(--hl)}.sizes button i{background:var(--ink)}.sizes button.on{background:var(--A)}.sizes button.on i{background:#fff}
-.colors button{border-color:transparent;box-shadow:inset 0 0 0 1px var(--hl)}.colors button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.sizes button{border:1px solid var(--hl)}.sizes button i{background:var(--paper)}.sizes button.on{background:var(--A)}.sizes button.on i{background:#fff}
+.colors button{border-color:transparent;box-shadow:inset 0 0 0 1px var(--hl)}.colors button.on{border-color:var(--paper);box-shadow:0 0 0 2px var(--bg)}
 .pad{outline:1px solid var(--hl)}
 .teamchip,.band{color:#fff}
 .ghost{color:var(--soft)}
@@ -194,6 +199,10 @@ const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
 const ARTIFACT_URL='https://claude.ai/artifact/QRuUVteTAo6ek2wCnnpRrZ';
 const HASH=(location.hash||'').slice(1).toLowerCase();
 const OTHER=t=>t==='A'?'B':'A';
+const BONUS='[2점]';const isBonus=q=>String(q).startsWith(BONUS);const cleanQ=q=>String(q).replace(BONUS,'').trim();
+const EVENT_SET=['크리스마스','교회','야근','다이어트','하늘의 별 따기','김칫국 마신다','도토리 키 재기','금강산도 식후경',BONUS+' 말씀시간에 조는 학생'];
+const applyTheme=t=>{const v=t==='dark'?'dark':'light';document.documentElement.dataset.theme=v;store.set('cmd-theme',v)};
+applyTheme(store.get('cmd-theme','light'));
 const DEFAULT_PROMPTS=['눈사람','크리스마스트리','산타','루돌프','선물상자','별','양','목자','구유','아기 예수','천사','동방박사','낙타','마구간','촛불','종','양말','썰매','장갑','목도리','케이크','쿠키','눈송이','굴뚝','지팡이 사탕','리스','교회','나팔','왕관','벙어리장갑'];
 const COLORS=['#1B1B1B','#8A8A8A','#D93A2B','#F07C2A','#F5C518','#7CC242','#1E8A4C','#1BA39C','#4FB3E8','#2F5FC4','#7A4FC4','#F08BB4','#8B5A2B','#E8C9A0','#B8862F'];
 const SIZES=[6,12,22,36,60];
@@ -280,14 +289,15 @@ function host(){
   store.set('cmd-last-room',room);
   const KEY='cmd-host-'+room;
   const saved=store.get(KEY,null);
-  const H=Object.assign({phase:'lobby',round:0,total:5,secs:0,turnSecs:90,askedQ:[],shuffleUntil:0,tries:0,maxTries:5,
+  const H=Object.assign({phase:'lobby',round:0,total:5,secs:0,turnSecs:90,askedQ:[],shuffleUntil:0,tries:0,maxTries:5,bonus:false,theme:'light',
     teams:{A:{name:'A조',score:0},B:{name:'B조',score:0}},queue:[],useDefault:false,used:[],
     prompt:'',left:'A',turn:'A',endsAt:0,readyEnds:0,turnEnds:0,winner:null,log:[]},saved||{});
   if(H.phase!=='lobby'&&H.phase!=='final'){H.phase='reveal'}
+  applyTheme(H.theme);
   const dev={A:{cid:null,seen:0},B:{cid:null,seen:0}};
   const strokes={A:[],B:[]};
   let online=false,lastKey='',lastTick=-1,cv={A:null,B:null};
-  const save=()=>store.set(KEY,{askedQ:H.askedQ,total:H.total,secs:H.secs,turnSecs:H.turnSecs,teams:H.teams,queue:H.queue,useDefault:H.useDefault,used:H.used,phase:H.phase,round:H.round,prompt:H.prompt,left:H.left,turn:H.turn,winner:H.winner,log:H.log});
+  const save=()=>store.set(KEY,{theme:H.theme,bonus:H.bonus,askedQ:H.askedQ,total:H.total,secs:H.secs,turnSecs:H.turnSecs,teams:H.teams,queue:H.queue,useDefault:H.useDefault,used:H.used,phase:H.phase,round:H.round,prompt:H.prompt,left:H.left,turn:H.turn,winner:H.winner,log:H.log});
 
   const bus=makeBus(room,onMsg,(ok,msg)=>{online=ok;const d=$('#net');if(d){d.className='dot'+(ok?' on':'');d.title=msg||''}if(ok){bus.send('h',{t:'hello'});send()}});
   const linkBase=location.origin+location.pathname;
@@ -307,7 +317,7 @@ function host(){
       turn:H.turn,tries:H.tries,maxTries:H.maxTries,turnRemain:H.turnSecs&&H.phase==='draw'?H.turnEnds-now():0,
       teams:H.teams,counts:{A:strokes.A.length,B:strokes.B.length},
       cids:{A:dev.A.cid,B:dev.B.cid},devs:{A:devOn('A'),B:devOn('B')},
-      winner:H.winner,log:H.log,queue:H.queue,useDefault:H.useDefault,secs:H.secs,turnSecs:H.turnSecs,left:H.phase==='reveal'?H.left:null};
+      winner:H.winner,log:H.log,queue:H.queue,useDefault:H.useDefault,bonus:H.bonus,theme:H.theme,secs:H.secs,turnSecs:H.turnSecs,left:H.phase==='reveal'?H.left:null};
   }
   function send(){bus.send('h',stateMsg())}
 
@@ -329,7 +339,7 @@ function host(){
     if(H.round>=H.total){H.phase='final';sfx.end();commit();return}
     const p=pickPrompt();
     if(!p){toast('남은 제시어가 없어요. 진행자 폰이나 [문제 관리]에서 추가해 주세요.');return}
-    H.round++;H.prompt=p;
+    H.round++;H.bonus=isBonus(p);H.prompt=cleanQ(p);
     H.left=Math.random()<.5?'A':'B';           // 매 라운드 좌우 배치 랜덤
     H.turn='A';                                 // 매 문제: A조 라운드1 → B조 라운드1 → A조 라운드2 …
     strokes.A=[];strokes.B=[];H.winner=null;H.log=[];H.tries=0;
@@ -337,14 +347,16 @@ function host(){
   }
   function beginDraw(){H.phase='draw';H.endsAt=now()+H.secs*1000;H.turnEnds=now()+H.turnSecs*1000;sfx.start();commit()}
   const chance=t=>H.log.filter(l=>l.t===t).length+1;
+  function bonusWin(t){if(H.phase!=='draw'||!H.bonus)return;H.teams[t].score+=2;H.winner=t;H.log.push({t,r:'O',n:0});sfx.ok();H.phase='reveal';commit()}
   function judgeAns(ok){
     if(H.phase!=='draw')return;
+    if(H.bonus){if(!ok){H.tries++;sfx.no();commit()}return}
     const t=H.turn;
     if(ok){H.teams[t].score++;H.winner=t;H.log.push({t,r:'O',n:chance(t)});sfx.ok();H.phase='reveal';commit();return}
     H.tries++;sfx.no();if(H.tries>=H.maxTries){H.log.push({t,r:'실패',n:chance(t)});flip()}else commit();
   }
   function flip(){H.tries=0;H.turn=OTHER(H.turn);H.turnEnds=now()+H.turnSecs*1000;H.left=Math.random()<.5?'A':'B';H.shuffleUntil=now()+1500;commit()}
-  function pass(){if(H.phase!=='draw')return;H.log.push({t:H.turn,r:'패스',n:chance(H.turn)});flip()}
+  function pass(){if(H.phase!=='draw'||H.bonus)return;H.log.push({t:H.turn,r:'패스',n:chance(H.turn)});flip()}
   function endRound(){if(H.phase==='draw'||H.phase==='ready'){H.phase='reveal';sfx.end();commit()}}
   function commit(){save();render();send()}
 
@@ -373,12 +385,15 @@ function host(){
       else if(a==='next'){if(H.phase==='lobby')startGame();else if(H.phase==='reveal')nextRound();else if(H.phase==='final')startGame()}
       else if(a==='addq'){const v=String(m.v||'').trim().slice(0,30);if(v){H.queue.push(v);save();send();if(H.phase==='lobby')render()}}
       else if(a==='delq'){H.queue.splice(+m.i,1);save();send();if(H.phase==='lobby')render()}
+      else if(a==='preset'&&H.phase==='lobby'){H.queue=EVENT_SET.slice();H.askedQ=[];H.total=EVENT_SET.length;H.useDefault=false;commit()}
+      else if(a==='theme'){H.theme=m.v==='dark'?'dark':'light';applyTheme(H.theme);commit()}
+      else if(a==='bonuswin'&&(m.team==='A'||m.team==='B'))bonusWin(m.team);
       else if(a==='usedef'){H.useDefault=!!m.v;save();send();if(H.phase==='lobby')render()}
       else if(a==='score'&&(m.team==='A'||m.team==='B')){H.teams[m.team].score=Math.max(0,H.teams[m.team].score+(m.d>0?1:-1));commit()}
       else if(a==='lobby'){H.phase='lobby';commit()}
       else if(a==='reset')resetAll();
       else if(a==='set'&&H.phase==='lobby'){
-        if([3,5,7,10].includes(+m.total))H.total=+m.total;
+        if([3,5,7,9,10].includes(+m.total))H.total=+m.total;
         if([0,180,300,600].includes(+m.secs))H.secs=+m.secs;
         if([0,30,60,90,120,180].includes(+m.turnSecs))H.turnSecs=+m.turnSecs;
         if([1,2,3,4,5,7,10].includes(+m.maxTries))H.maxTries=+m.maxTries;
@@ -438,21 +453,21 @@ function host(){
     const rev=H.phase==='reveal';const c=t==='A'?'var(--A)':'var(--B)';
     const no=side==='L'?'1':'2';
     return `<div class="board"><div class="blabel"><span class="disp no" style="font-size:38px"><b class="cn">${no}</b>그림</span>${rev?`<span class="band reveal-tag" style="font-size:30px;background:${c}">${esc(H.teams[t].name)} 그림</span>`:'<span style="color:var(--mute);font-size:22px">누구 그림일까요?</span>'}</div>
-      <div class="bwrap${rev?' '+t:''}"><canvas id="cv${t}" width="1000" height="1000"></canvas>${H.phase==='ready'?`<div class="over"><div class="disp c" id="cd">3</div><div style="font-size:30px">그리는 사람은 기기를 잡으세요</div></div>`:H.phase==='draw'&&now()<H.shuffleUntil?`<div class="over" style="background:var(--bg)"><div class="disp" style="font-size:56px">그림 섞는 중</div><div style="font-size:26px;color:var(--mute)">${esc(H.teams[H.turn].name)} 라운드 ${chance(H.turn)}</div></div>`:''}</div></div>`;
+      <div class="bwrap${rev?' '+t:''}"><canvas id="cv${t}" width="1000" height="1000"></canvas>${H.phase==='ready'?`<div class="over">${H.bonus?'<div class="band" style="font-size:40px;background:var(--gold);color:var(--ink)">BONUS · 2점</div><div style="font-size:30px">두 조가 함께 맞혀요 · 먼저 맞힌 조가 2점</div>':''}<div class="disp c" id="cd">3</div><div style="font-size:30px">그리는 사람은 기기를 잡으세요</div></div>`:H.phase==='draw'&&now()<H.shuffleUntil?`<div class="over" style="background:var(--bg)"><div class="disp" style="font-size:56px">그림 섞는 중</div><div style="font-size:26px;color:var(--mute)">${esc(H.teams[H.turn].name)} 라운드 ${chance(H.turn)}</div></div>`:''}</div></div>`;
   }
   function hintHtml(){return [...H.prompt].map(ch=>ch===' '?'<i class="sp"></i>':'<i></i>').join('')}
   function midHtml(){
     const t=H.turn,c=t==='A'?'var(--A)':'var(--B)';
     const sc=`<div class="score"><div><div class="n">${esc(H.teams.A.name)}</div><div class="disp v" style="color:var(--A)">${H.teams.A.score}</div></div><div class="disp" style="font-size:40px;color:var(--mute)">:</div><div><div class="n">${esc(H.teams.B.name)}</div><div class="disp v" style="color:var(--B)">${H.teams.B.score}</div></div></div>`;
-    const log=`<div class="log">${H.log.map(l=>`<span style="color:${l.t==='A'?'#3A47A8':'#7A5A28'}">${esc(H.teams[l.t].name)} 라운드${l.n||''} ${l.r==='O'?'정답':l.r==='X'?'✕':esc(l.r)}</span>`).join('')}</div>`;
+    const log=`<div class="log">${H.log.map(l=>`<span style="color:${l.t==='A'?'var(--Atx)':'var(--Btx)'}">${esc(H.teams[l.t].name)} ${l.n?'라운드'+l.n:'보너스'} ${l.r==='O'?'정답':l.r==='X'?'✕':esc(l.r)}</span>`).join('')}</div>`;
     if(H.phase==='reveal'){
       const w=H.winner;
       return `<div class="answer reveal-tag"><div class="s lab">ANSWER</div><div class="disp t">${esc(H.prompt)}</div></div>
-        <div><span class="band reveal-tag" style="font-size:40px;background:${w?(w==='A'?'var(--A)':'var(--B)'):'var(--soft)'}">${w?esc(H.teams[w].name)+' +1':'아무도 못 맞혔어요'}</span></div>${sc}${log}
+        <div><span class="band reveal-tag" style="font-size:40px;background:${w?(w==='A'?'var(--A)':'var(--B)'):'var(--soft)'}">${w?esc(H.teams[w].name)+(H.bonus?' +2':' +1'):'아무도 못 맞혔어요'}</span></div>${sc}${log}
         <div style="color:var(--mute);font-size:20px">진행자가 다음 문제로 넘겨요</div>`;
     }
     return `<div><div class="tbox"><div class="tl lab">TIME</div><div class="disp timer" id="tm">${(H.secs||H.turnSecs)?fmt(H.phase==='draw'?(H.secs?H.endsAt-now():H.turnEnds-now()):(H.secs||H.turnSecs)*1000):'∞'}</div></div><div style="color:var(--mute);font-size:20px;margin-top:10px">문제 ${H.round} / ${H.total}</div></div>
-      <div class="turn" style="border-color:${c}"><div class="s lab">TURN · ROUND ${chance(t)}</div><div class="disp t" style="color:${c}">${esc(H.teams[t].name)}</div><div class="dms" role="img" aria-label="오답 ${H.tries}번, 남은 기회 ${H.maxTries-H.tries}번">${Array.from({length:H.maxTries},(_,i)=>`<i class="dm${i<H.tries?' used':''}"></i>`).join('')}</div><div class="s" id="tt">${H.turnSecs&&H.secs?'라운드 '+fmt(H.phase==='draw'?H.turnEnds-now():H.turnSecs*1000):'남은 기회 '+(H.maxTries-H.tries)+'번'}</div></div>
+      ${H.bonus?`<div class="turn bonus"><div class="s lab">BONUS · 2 POINTS</div><div class="disp t" style="font-size:44px">두 조 모두</div><div class="s" style="font-size:22px;margin-top:6px">먼저 맞힌 조가 2점</div><div class="s" style="margin-top:6px">오답 ${H.tries}번</div><div id="tt" hidden></div></div>`:`<div class="turn" style="border-color:${c}"><div class="s lab">TURN · ROUND ${chance(t)}</div><div class="disp t" style="color:${c}">${esc(H.teams[t].name)}</div><div class="dms" role="img" aria-label="오답 ${H.tries}번, 남은 기회 ${H.maxTries-H.tries}번">${Array.from({length:H.maxTries},(_,i)=>`<i class="dm${i<H.tries?' used':''}"></i>`).join('')}</div><div class="s" id="tt">${H.turnSecs&&H.secs?'라운드 '+fmt(H.phase==='draw'?H.turnEnds-now():H.turnSecs*1000):'남은 기회 '+(H.maxTries-H.tries)+'번'}</div></div>`}
       ${sc}${log}
       <div style="color:var(--mute);font-size:18px">정답·오답은 진행자가 판정해요</div>`;
   }
@@ -501,7 +516,7 @@ function host(){
       const lim=H.secs||H.turnSecs;const r=H.secs?H.endsAt-t:H.turnSecs?H.turnEnds-t:0;const tm=$('#tm');if(tm){tm.textContent=lim?fmt(r):'∞';tm.classList.toggle('low',!!lim&&r<10000);tm.classList.toggle('mid',!!lim&&r>=10000&&r<30000)}
       const s=Math.ceil(r/1000);if(lim&&s<=5&&s>0&&s!==lastTick){lastTick=s;sfx.tick()}
       if(H.secs&&r<=0){H.phase='reveal';sfx.end();commit();return}
-      if(H.turnSecs){const tr=H.turnEnds-t;const tt=$('#tt');if(tt&&H.secs)tt.textContent='라운드 '+fmt(tr);if(tr<=0){H.log.push({t:H.turn,r:'시간',n:chance(H.turn)});sfx.no();flip()}}
+      if(H.turnSecs){const tr=H.turnEnds-t;const tt=$('#tt');if(tt&&H.secs)tt.textContent='라운드 '+fmt(tr);if(tr<=0){if(H.bonus){H.phase='reveal';sfx.end();commit()}else{H.log.push({t:H.turn,r:'시간',n:chance(H.turn)});sfx.no();flip()}}}
     }
   },200);
   setInterval(()=>{send();if(H.phase==='lobby'){const k=devOn('A')+','+devOn('B');if(k!==host._k){host._k=k;render()}}},1000);
@@ -522,7 +537,7 @@ function device(){
   function onState(m){
     if(m.t==='hello'){join();return}
     if(m.t!=='state')return;
-    S=m;remain=m.remain;remainAt=Date.now();
+    S=m;if(m.theme)applyTheme(m.theme);remain=m.remain;remainAt=Date.now();
     stolen=!!(m.cids&&m.cids[team]&&m.cids[team]!==cid);
     if(m.round!==round){round=m.round;mine=[];seq=0;cur=null}
     if(m.phase==='draw'&&!stolen){
@@ -568,7 +583,7 @@ function device(){
     const r=remain-(Date.now()-remainAt);
     const tm=$('#tm');if(tm&&S.phase==='draw')tm.textContent=remain?fmt(r):'';
     const rc=$('#rc');if(rc&&S.phase==='ready')rc.textContent=Math.max(1,Math.ceil(r/1000-1))+'';
-    const tb=$('#turnb');if(tb){if(S.phase!=='draw'){tb.style.display='none'}else{tb.style.display='';const mine=S.turn===team;tb.className='turnb '+(mine?'mine':'theirs');tb.textContent=mine?'우리 조가 맞히는 중 · 알아보기 쉽게 그리세요':'상대 조가 맞히는 중 · 헷갈리게 그려도 돼요'}}
+    const tb=$('#turnb');if(tb){if(S.phase!=='draw'){tb.style.display='none'}else{tb.style.display='';if(S.bonus){tb.className='turnb bonus';tb.textContent='보너스 문제 · 두 조가 함께 맞혀요 (2점)';return}const mine=S.turn===team;tb.className='turnb '+(mine?'mine':'theirs');tb.textContent=mine?'우리 조가 맞히는 중 · 알아보기 쉽게 그리세요':'상대 조가 맞히는 중 · 헷갈리게 그려도 돼요'}}
   }
   setInterval(upd,250);
   function bindPad(live){
@@ -610,14 +625,14 @@ function judge(){
   const devLink=t=>IN_CLAUDE?ARTIFACT_URL+'#'+t.toLowerCase():base+'?room='+room+'&role=device&t='+t+lq;
   const jLink=IN_CLAUDE?ARTIFACT_URL+'#judge':base+'?room='+room+'&role=judge'+lq;
   let S=null,online=false,remain=0,remainAt=0,tRemain=0,lastKey='',seen=0;
-  const bus=makeBus(room,(ch,m)=>{if(ch==='h'&&m.t==='state'){S=m;seen=Date.now();remain=m.remain;tRemain=m.turnRemain;remainAt=Date.now();paint()}},ok=>{online=ok;paint()});
+  const bus=makeBus(room,(ch,m)=>{if(ch==='h'&&m.t==='state'){S=m;if(m.theme)applyTheme(m.theme);seen=Date.now();remain=m.remain;tRemain=m.turnRemain;remainAt=Date.now();paint()}},ok=>{online=ok;paint()});
   const cmd=(a,x)=>bus.send('j',Object.assign({t:'cmd',a},x||{}));
   setInterval(()=>{if(S&&Date.now()-seen>6000){S=null;lastKey='';paint()}},2000);
   const tvBtn=(label,big)=>`<a class="${big?'jmain':'tvopen'}" href="${esc(tvLink)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${label}</a>`;
   function paint(){
     const app=document.getElementById('app');
     const typing=document.activeElement&&document.activeElement.id==='qi';
-    const key=JSON.stringify(S&&[S.phase,S.round,S.turn,S.teams,S.log,S.queue,S.useDefault,S.devs,S.prompt,S.total,S.secs,S.turnSecs,S.tries,S.maxTries])+online;
+    const key=JSON.stringify(S&&[S.phase,S.round,S.turn,S.teams,S.log,S.queue,S.useDefault,S.devs,S.prompt,S.total,S.secs,S.turnSecs,S.tries,S.maxTries,S.bonus,S.theme])+online;
     if(key===lastKey){upd();return}
     lastKey=key;
     const keep=$('#qi')?$('#qi').value:'';
@@ -628,7 +643,12 @@ function judge(){
         ${tvBtn('공용화면 열기',true)}<p style="margin:0;font-size:14px;color:var(--mute)">${online?'연결됨 · 공용화면을 기다리는 중':'연결하는 중…'}</p></div>`;
     }else{
       const p=S.phase,t=S.turn,tc=t==='A'?'var(--A)':'var(--B)';
-      if(p==='draw'||p==='ready'){
+      if((p==='draw'||p==='ready')&&S.bonus){
+        main=`<div class="pcard bonus"><div class="s">보너스 문제 (2점) · 두 조 동시 · 문제 ${S.round}/${S.total}</div><div class="disp t">${esc(S.prompt)}</div></div>
+        <div class="dbar"><div><div style="font-size:13px;color:var(--mute)">먼저 맞힌 조를 눌러 주세요</div><div style="font-size:15px;color:var(--soft);margin-top:2px">오답 ${S.tries||0}번 (차례 없음)</div></div><div style="text-align:right"><div class="disp tm" id="tm">-</div><div id="tt"></div></div></div>
+        <div class="jbtns"><button style="background:var(--A);color:#fff" id="ba"${p==='draw'?'':' disabled'}>${esc(S.teams.A.name)} 정답 +2</button><button style="background:var(--B);color:#fff" id="bb"${p==='draw'?'':' disabled'}>${esc(S.teams.B.name)} 정답 +2</button></div>
+        <div class="jsub"><button id="x"${p==='draw'?'':' disabled'}>오답 표시 (X)</button><button id="en">라운드 끝내기 (E)</button></div>`;
+      }else if(p==='draw'||p==='ready'){
         main=`<div class="pcard"><div class="s">이번 제시어 · 문제 ${S.round}/${S.total}</div><div class="disp t">${esc(S.prompt)}</div></div>
         <div class="dbar"><div><div style="font-size:13px;color:var(--mute)">맞힐 차례</div><div class="disp" style="font-size:30px;color:${tc}">${esc(S.teams[t].name)} 라운드${(S.log||[]).filter(l=>l.t===t).length+1}</div><div style="font-size:15px;color:var(--soft);margin-top:2px">기회 ${(S.maxTries||5)-(S.tries||0)}번 남음 · 오답 ${S.tries||0}</div></div><div style="text-align:right"><div class="disp tm" id="tm">-</div><div style="font-size:13px;color:var(--mute)" id="tt"></div></div></div>
         <div class="jbtns"><button style="background:var(--ok)" id="o"${p==='draw'?'':' disabled'}>정답 O</button><button style="background:var(--no)" id="x"${p==='draw'?'':' disabled'}>오답 X <span style="font-size:18px">${S.tries||0}/${S.maxTries||5}</span></button></div>
@@ -643,7 +663,7 @@ function judge(){
         <div class="sec form"><h3>게임 설정</h3>
           <label>A조 이름<input id="nA" maxlength="8" value="${esc(S.teams.A.name)}"></label>
           <label>B조 이름<input id="nB" maxlength="8" value="${esc(S.teams.B.name)}"></label>
-          <label>문제 수${sel('sR',[3,5,7,10],S.total,x=>x+'개')}</label>
+          <label>문제 수${sel('sR',[3,5,7,9,10],S.total,x=>x+'개')}</label>
           <label>라운드당 제한 시간${sel('sT',[0,30,60,90,120,180],S.turnSecs,x=>x?x+'초':'제한 없음')}</label>
           <label>라운드당 기회${sel('sC',[1,2,3,4,5,7,10],S.maxTries||5,x=>x+'번')}</label>
           <label>문제당 전체 시간${sel('sS',[0,180,300,600],S.secs,x=>x?x/60+'분':'제한 없음')}</label></div>
@@ -653,29 +673,32 @@ function judge(){
         <div class="jsub"><button id="nx">다시 하기</button><button id="lb">대기실로</button></div>`;
       }
     }
-    const scores=S?['A','B'].map(k=>`<div class="sc"><span style="color:${k==='A'?'#3A47A8':'#7A5A28'}">${esc(S.teams[k].name)}</span><span style="display:flex;align-items:center;gap:6px"><button aria-label="${esc(S.teams[k].name)} 점수 빼기" data-sc="${k}" data-d="-1">−</button><span class="disp v">${S.teams[k].score}</span><button aria-label="${esc(S.teams[k].name)} 점수 더하기" data-sc="${k}" data-d="1">+</button></span></div>`).join(''):'<p style="margin:0;color:var(--mute);font-size:15px">공용화면이 열리면 보여요</p>';
-    const queue=S?`<form class="qadd" id="qf"><input id="qi" maxlength="30" placeholder="문제 입력 후 Enter" autocomplete="off" aria-label="문제 입력"><button>추가</button></form>
+    const scores=S?['A','B'].map(k=>`<div class="sc"><span style="color:${k==='A'?'var(--Atx)':'var(--Btx)'}">${esc(S.teams[k].name)}</span><span style="display:flex;align-items:center;gap:6px"><button aria-label="${esc(S.teams[k].name)} 점수 빼기" data-sc="${k}" data-d="-1">−</button><span class="disp v">${S.teams[k].score}</span><button aria-label="${esc(S.teams[k].name)} 점수 더하기" data-sc="${k}" data-d="1">+</button></span></div>`).join(''):'<p style="margin:0;color:var(--mute);font-size:15px">공용화면이 열리면 보여요</p>';
+    const queue=S?`${S.phase==='lobby'?'<button class="tvopen" id="pre" style="width:100%">행사 문제 세트 불러오기 (9문제 · 마지막 2점 보너스)</button>':''}<form class="qadd" id="qf"><input id="qi" maxlength="30" placeholder="문제 입력 후 Enter" autocomplete="off" aria-label="문제 입력"><button>추가</button></form>
+        <label class="chk"><input type="checkbox" id="qb"> 이 문제를 2점 보너스로 (두 조 동시에 맞히기)</label>
         <ol class="qlist">${S.queue.map((q,i)=>`<li><span>${i+1}. ${esc(q)}</span><button aria-label="${esc(q)} 삭제" data-dq="${i}">✕</button></li>`).join('')||'<li style="color:var(--mute)">준비한 문제가 없어요</li>'}</ol>
         <label class="chk"><input type="checkbox" id="ud"${S.useDefault?' checked':''}> 준비한 문제가 없으면 기본 성탄 제시어 사용</label>`:'<p style="margin:0;color:var(--mute);font-size:15px">공용화면이 열리면 문제를 넣을 수 있어요</p>';
     const links=`<div class="sec"><h3>QR이 안 될 때 · 주소 복사</h3>
       <div class="jsub"><button data-cp="${esc(devLink('A'))}">A조 그림판 주소</button><button data-cp="${esc(devLink('B'))}">B조 그림판 주소</button></div>
       <button class="tvopen" data-cp="${esc(jLink)}" style="width:100%">진행자 폰 주소 (판정을 폰으로 할 때)</button></div>`;
     app.innerHTML=`<div class="con"><div class="ph-top" style="font-size:16px"><span style="display:flex;align-items:center;gap:10px"><span class="disp" style="font-size:24px;color:var(--paper)">캐치마인드 <span style="color:var(--B)">듀오</span></span><span class="teamchip" style="background:var(--bg2);color:var(--paper);border:1px solid var(--hl)">진행자 화면</span></span>
-      <span style="display:flex;align-items:center;gap:12px"><span><span class="dot${online&&S?' on':''}"></span> ${S?'공용화면 연결됨 · 문제 '+S.round+'/'+S.total:'공용화면 없음'}</span>${S&&S.phase!=='lobby'?'<button class="tvopen" id="rs" style="background:var(--bg2);color:var(--paper)">전체 게임 다시 시작</button>':''}<span></span>${tvBtn('공용화면 열기')}</span></div>
+      <span style="display:flex;align-items:center;gap:12px"><span><span class="dot${online&&S?' on':''}"></span> ${S?'공용화면 연결됨 · 문제 '+S.round+'/'+S.total:'공용화면 없음'}</span>${S&&S.phase!=='lobby'?'<button class="tvopen" id="rs" style="background:var(--bg2);color:var(--paper)">전체 게임 다시 시작</button>':''}<span></span>${S?`<button class="tvopen" id="th" style="background:var(--bg2);color:var(--paper);border:1px solid var(--hl)">${S.theme==='dark'?'라이트 모드로':'다크 모드로'}</button>`:''}${tvBtn('공용화면 열기')}</span></div>
       <div class="cgrid"><div class="jx">${main}</div>
       <div class="jx"><div class="sec"><h3>점수</h3>${scores}</div><div class="sec"><h3>문제 내기 · 위에서부터 차례로 출제 (TV에는 안 보여요)</h3>${queue}</div>${links}
       <p style="margin:0;font-size:13px;color:var(--mute)">단축키: O 정답 · X 오답 · P 차례 넘기기 · E 라운드 끝내기 · Space 시작/다음</p></div></div></div>`;
     const b=(id,f)=>{const e=$(id);if(e)e.onclick=f};
-    b('#o',()=>cmd('ok'));b('#x',()=>cmd('no'));b('#ps',()=>cmd('pass'));b('#en',()=>cmd('end'));b('#nx',()=>cmd('next'));b('#lb',()=>cmd('lobby'));
+    b('#o',()=>cmd('ok'));b('#ba',()=>cmd('bonuswin',{team:'A'}));b('#bb',()=>cmd('bonuswin',{team:'B'}));b('#x',()=>cmd('no'));b('#ps',()=>cmd('pass'));b('#en',()=>cmd('end'));b('#nx',()=>cmd('next'));b('#lb',()=>cmd('lobby'));
     const rs=$('#rs');if(rs){let armed=0;rs.onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();rs.textContent='한 번 더 누르면 초기화';setTimeout(()=>{if(rs.isConnected)rs.textContent='전체 게임 다시 시작'},3000);return}cmd('reset')}}
     document.querySelectorAll('[data-sc]').forEach(e=>e.onclick=()=>cmd('score',{team:e.dataset.sc,d:+e.dataset.d}));
     document.querySelectorAll('[data-dq]').forEach(e=>e.onclick=()=>cmd('delq',{i:+e.dataset.dq}));
     document.querySelectorAll('[data-cp]').forEach(e=>e.onclick=()=>{const t=e.textContent;const done=()=>{e.textContent='복사됨';setTimeout(()=>e.textContent=t,1500)};try{navigator.clipboard.writeText(e.dataset.cp).then(done,()=>{e.textContent=e.dataset.cp})}catch(x){e.textContent=e.dataset.cp}});
     const setv=()=>cmd('set',{nameA:$('#nA').value,nameB:$('#nB').value,total:+$('#sR').value,secs:+$('#sS').value,turnSecs:+$('#sT').value,maxTries:+$('#sC').value});
     ['#nA','#nB','#sR','#sS','#sT','#sC'].forEach(id=>{const e=$(id);if(e)e.onchange=setv});
+    const pre=$('#pre');if(pre)pre.onclick=()=>cmd('preset');
+    const th=$('#th');if(th)th.onclick=()=>cmd('theme',{v:S&&S.theme==='dark'?'light':'dark'});
     const ud=$('#ud');if(ud)ud.onchange=e=>cmd('usedef',{v:e.target.checked});
     const qi=$('#qi');if(qi){qi.value=keep;if(typing)qi.focus();
-      $('#qf').onsubmit=e=>{e.preventDefault();const v=qi.value.trim();if(v){cmd('addq',{v});qi.value='';qi.focus()}}}
+      $('#qf').onsubmit=e=>{e.preventDefault();let v=qi.value.trim();if(v){if($('#qb').checked)v=BONUS+' '+v;cmd('addq',{v});qi.value='';qi.focus()}}}
     upd();
   }
   addEventListener('keydown',e=>{
