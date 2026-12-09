@@ -6,7 +6,7 @@
 <title>캐치마인드 듀오</title>
 <meta name="claude:search" content="두 조가 한 명씩 나와 같은 제시어를 각자 기기에 동시에 그리고, TV에는 누구 그림인지 숨긴 채 두 그림이 실시간으로 뜨는 파티 그림 맞추기 게임. 진행자가 폰으로 문제를 내고 정답과 오답을 판정하며 두 조가 번갈아 맞힌다. 캐치마인드, 스케치 퀴즈, 픽셔너리와 비슷한 진행형 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Noto+Serif+KR:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Serif:wght@600&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
 <style>
 /* 캐치마인드 듀오 — TV(호스트) / 그림판 기기(A·B) / 진행자 폰 */
@@ -181,41 +181,48 @@ a.jmain{color:#221a05}
 .ghost{color:var(--soft)}
 .dm{border-color:var(--mute)}.dm.used{border-color:var(--no)}
 
-/* ===== DESIGN.md · 고품격 다크 서바이벌 (Abyssal Black · Burnished Gold · Crimson Dead · Aluminum) ===== */
-:root,:root[data-theme=dark]{--bg:#0B0B0D;--bg2:#16161A;--card:#16161A;--sub:#222228;--steel:#0B0B0D;--line:rgba(255,255,255,.25);--hl:rgba(255,255,255,.12);--gline:rgba(197,160,89,.45);--panel:#16161A;--paper:#F4F4F6;--ink:#0B0B0D;--mute:#9A9AA2;--soft:#C9C9D0;--A:#E2E4E9;--B:#C5A059;--onA:#0B0B0D;--onB:#0B0B0D;--ok:#C5A059;--no:#9E1B1B;--noText:#E26464;--gold:#C5A059;--goldHi:#D6B26B;--Atx:#E2E4E9;--Btx:#C5A059;--inset:inset 0 0 20px rgba(0,0,0,.8);
---serif:'Cinzel','Playfair Display','Noto Serif KR',serif;--label:'Cinzel','Playfair Display',serif;--mono:'JetBrains Mono',ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1);
---tvbg:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px) 0 0/48px 48px,radial-gradient(ellipse at center,#141418 0%,#0B0B0D 72%)}
-:root[data-theme=light]{--bg:#EDEDF0;--bg2:#FFFFFF;--card:#FFFFFF;--sub:#E4E4E8;--steel:#EDEDF0;--line:rgba(11,11,13,.25);--hl:rgba(11,11,13,.12);--gline:rgba(138,106,46,.45);--panel:#FFFFFF;--paper:#0B0B0D;--ink:#0B0B0D;--mute:#5E5E66;--soft:#3A3A40;--A:#2E2E34;--B:#8A6A2E;--onA:#FFFFFF;--onB:#FFFFFF;--ok:#C5A059;--no:#9E1B1B;--noText:#9E1B1B;--gold:#C5A059;--goldHi:#D6B26B;--Atx:#2E2E34;--Btx:#7A5C24;--inset:inset 0 0 16px rgba(11,11,13,.06);
---tvbg:linear-gradient(rgba(11,11,13,.035) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(11,11,13,.035) 1px,transparent 1px) 0 0/48px 48px,radial-gradient(ellipse at center,#F6F6F8 0%,#E4E4E8 75%)}
+/* ===== 두뇌 서바이벌 디자인 가이드 v2 · 인디고 (무채색 80 · 인디고 15 · 포인트 5) ===== */
+:root,:root[data-theme=dark]{--ink-950:#0A0E1F;--steel-800:#2C303A;--steel-600:#454953;--indigo-900:#141A3A;--indigo-700:#28327A;--indigo-500:#3A47A8;--indigo-300:#6C7BEA;--brass:#B8955A;--danger:#A3242B;
+--bg:#0A0E1F;--bg2:#141A3A;--card:rgba(10,14,31,.78);--sub:#141A3A;--steel:#0A0E1F;--line:rgba(238,240,247,.35);--hl:rgba(238,240,247,.18);--gline:rgba(238,240,247,.35);--panel:rgba(10,14,31,.78);--paper:#EEF0F7;--ink:#0A0E1F;--mute:#8C93AD;--soft:#C3C8DA;
+--A:#6C7BEA;--B:#B8955A;--onA:#0A0E1F;--onB:#0A0E1F;--ok:#3A47A8;--no:#A3242B;--noText:#E0646B;--gold:#B8955A;--goldHi:#C9A76C;--Atx:#8E9AF0;--Btx:#C9A76C;--pri:#3A47A8;--priHi:#4654BC;--onPri:#EEF0F7;--inset:none;
+--serif:'Noto Serif KR','Noto Serif',serif;--label:'Cormorant Garamond','Noto Serif',serif;--mono:'Noto Serif KR','Noto Serif',serif;--ease:cubic-bezier(.2,.8,.2,1);
+--tvbg:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%),#2C303A}
+:root[data-theme=light]{--bg:#E6E8F2;--bg2:#FFFFFF;--card:#FFFFFF;--sub:#EEF0F7;--steel:#E6E8F2;--line:rgba(10,14,31,.28);--hl:rgba(10,14,31,.14);--gline:rgba(10,14,31,.22);--panel:#FFFFFF;--paper:#0A0E1F;--ink:#0A0E1F;--mute:#5F6784;--soft:#3D4560;
+--A:#3A47A8;--B:#8A6A32;--onA:#FFFFFF;--onB:#FFFFFF;--ok:#3A47A8;--noText:#A3242B;--gold:#8A6A32;--goldHi:#9C7A3E;--Atx:#3A47A8;--Btx:#7A5A28;--pri:#3A47A8;--priHi:#4654BC;--onPri:#FFFFFF;
+--tvbg:repeating-linear-gradient(0deg,rgba(10,14,31,.025) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(10,14,31,.10) 100%),#E6E8F2}
 body{line-height:1.6}
-.disp{font-family:var(--serif);letter-spacing:.08em}
-.lab{font-family:var(--label);letter-spacing:.2em}
-.timer,.score .v,.fcard .v,.over .c,.sc .v,.dbar .tm,.tm{font-family:var(--mono)!important;font-variant-numeric:tabular-nums;letter-spacing:0;font-weight:700}
-/* 카드·보드: 차콜 면 + 골드 헤어라인 + 내측 그림자 */
-.sec,.dbar,.score,.turn,.pcard,.answer,.jcard,.fcard,.modal .box{background:var(--card);color:var(--paper);border:1px solid var(--gline);box-shadow:var(--inset)}
-.pill,.log span,.jsub button,.sc button,.tbtn,.sizes button{background:var(--bg2);border:1px solid var(--hl)}
-.qlist li,.form input,.form select,.sec .jsub button{background:var(--sub)}
-.qadd input{background:var(--sub);color:var(--paper);border:1px solid var(--hl)}.qadd button{background:var(--gold);color:var(--ink)}
-.tbox{border:1px solid var(--gline)}.tbox .tl{background:var(--card);color:var(--mute);border-bottom:1px solid var(--gline)}.tbox .timer{background:var(--bg);color:var(--gold);box-shadow:var(--inset)}
-.timer.mid{color:#E8C980}.timer.low{color:var(--noText)}
-.bwrap{outline-color:var(--hl)}.bwrap.A{outline:2px solid var(--A)}.bwrap.B{outline:2px solid var(--B)}
-.turn{border-color:var(--gline)}
-/* 버튼: 골드 주요 · 크림슨 위험 · 고스트 */
-button,a.jmain,.tvopen{transition:background-color .25s var(--ease),box-shadow .25s var(--ease),transform .2s var(--ease),filter .25s var(--ease)}
-button:active:not(:disabled),a.jmain:active,.tvopen:active{transform:scale(.98)}
-.big,.jmain,.tvopen{background:var(--gold);color:var(--ink)}
-.big:hover:not(:disabled),.jmain:hover,.tvopen:hover,.qadd button:hover{background:var(--goldHi);box-shadow:0 0 18px rgba(197,160,89,.35)}
+*{border-radius:2px}
+.pill,.qlist li{border-radius:2px}
+.disp{font-family:var(--serif);letter-spacing:0}
+.lab{font-family:var(--label);letter-spacing:.2em;font-weight:600}
+.timer,.score .v,.fcard .v,.over .c,.sc .v,.dbar .tm,.tm{font-family:var(--serif)!important;font-variant-numeric:lining-nums tabular-nums;letter-spacing:0;font-weight:600}
+/* 패널: 반투명 남흑 + 1px 밝은 선, 그림자 없음 */
+.sec,.dbar,.score,.turn,.pcard,.answer,.jcard,.fcard,.modal .box{background:var(--card);color:var(--paper);border:1px solid var(--line);box-shadow:none}
+.pill,.log span,.jsub button,.sc button,.tbtn,.sizes button{background:var(--bg2);border:1px solid var(--hl);box-shadow:none}
+.qlist li,.form input,.form select{background:var(--sub)}
+.qadd input{background:var(--sub);color:var(--paper);border:1px solid var(--hl)}.qadd button{background:var(--pri);color:var(--onPri)}
+/* TIME 박스 = TARGET 박스 형식: 남색 띠 + 인디고 본문(화면당 인디고 면 1개) */
+.tbox{border:1px solid var(--line)}.tbox .tl{background:var(--indigo-900,#141A3A);color:#EEF0F7;border-bottom:1px solid var(--line);font-family:var(--label);letter-spacing:.2em}
+.tbox .timer{background:var(--indigo-700,#28327A);color:#EEF0F7;box-shadow:none}
+.tbox .timer.mid{color:var(--brass,#B8955A)}.tbox .timer.low{color:#FF7A80}
+.timer.mid{color:var(--brass,#B8955A)}.timer.low{color:var(--noText)}
+.bwrap.A{outline:2px solid var(--A)}.bwrap.B{outline:2px solid var(--B)}
+/* 버튼: 인디고 주요 · 딥레드 위험 · 테두리형 보조. 글로우·바운스 금지 */
+button,a.jmain,.tvopen{transition:background-color .15s var(--ease),border-color .15s var(--ease),opacity .15s var(--ease)}
+button:active:not(:disabled),a.jmain:active,.tvopen:active{transform:none;opacity:.85}
+.big,.jmain,.tvopen{background:var(--pri);color:var(--onPri)}
+.big:hover:not(:disabled),.jmain:hover,.tvopen:hover,.qadd button:hover{background:var(--priHi);box-shadow:none}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--paper)}
-.jbtns button:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 0 18px rgba(197,160,89,.25)}
-.turnb.mine{background:var(--A);color:var(--onA)}.turnb.theirs{background:var(--no);color:#F4F4F6}.turnb.bonus{background:var(--gold);color:var(--ink)}
-.tbtn.on,.sizes button.on{background:var(--gold);color:var(--ink)}.sizes button.on i{background:var(--ink)}
+.jbtns button:hover:not(:disabled){filter:none;box-shadow:none;opacity:.92}
+.turnb.mine{background:var(--A);color:var(--onA)}.turnb.theirs{background:var(--no);color:#EEF0F7}.turnb.bonus{background:var(--brass,#B8955A);color:#0A0E1F}
+.tbtn.on,.sizes button.on{background:var(--pri);color:var(--onPri);border-color:var(--A)}.sizes button.on i{background:var(--onPri)}
 .dm{border-color:var(--mute)}.dm.used{background:var(--no);border-color:var(--no)}
-.cn{border-color:var(--gline)}.rules b{border-color:var(--gline)}
-.loc i{background:var(--gold)}.loc b{color:var(--paper)}
+.cn{border-color:var(--line)}.rules b{border-color:var(--line)}
+.loc i{background:var(--A)}.loc b{color:var(--paper);font-family:var(--label);letter-spacing:.18em}
 .teamchip{color:var(--onA)}
-.band{color:var(--ink)}:root[data-theme=light] .band{color:#fff}
+.band{color:#0A0E1F}:root[data-theme=light] .band{color:#fff}
 .answer .t{font-size:clamp(28px,2.6vw,50px);word-break:keep-all;overflow-wrap:anywhere}.answer .s{color:var(--mute)}
-.bonus{border:1px solid var(--gold)!important;box-shadow:var(--inset),0 0 0 1px var(--gold)}
+.bonus{border:1px solid var(--brass,#B8955A)!important;box-shadow:none}
 </style>
 </head>
 <body>
@@ -455,7 +462,7 @@ function host(){
   }
   function jcard(t){
     const on=devOn(t),c=t==='A'?'var(--A)':'var(--B)';
-    return `<div class="jcard" style="${on?'':'outline:2px solid '+c+';outline-offset:4px'}"><div class="hd"><span class="disp nm" style="color:${c}">${esc(H.teams[t].name)}</span><span class="tag" style="${on?'background:var(--gold);color:var(--ink)':'border:1px solid #9DA3B8;color:#454953'}">${on?'그림판 연결됨':'기다리는 중'}</span></div>
+    return `<div class="jcard" style="${on?'':'outline:2px solid '+c+';outline-offset:4px'}"><div class="hd"><span class="disp nm" style="color:${c}">${esc(H.teams[t].name)}</span><span class="tag" style="${on?'background:var(--brass,#B8955A);color:#0A0E1F':'border:1px solid #9DA3B8;color:#454953'}">${on?'그림판 연결됨':'기다리는 중'}</span></div>
       <div class="qr">${qrSvg(link('device',t))}${on?'<div class="done">'+check+'</div>':''}</div>
       <div style="font-size:24px;font-weight:700">${on?'준비 완료':esc(H.teams[t].name)+' 그림판 기기로 찍기'}</div></div>`;
   }
@@ -687,7 +694,7 @@ function judge(){
       }else if(p==='draw'||p==='ready'){
         main=`<div class="pcard"><div class="s">이번 제시어 · 문제 ${S.round}/${S.total}</div><div class="disp t">${esc(S.prompt)}</div></div>
         <div class="dbar"><div><div style="font-size:13px;color:var(--mute)">맞힐 차례</div><div class="disp" style="font-size:30px;color:${tc}">${esc(S.teams[t].name)} 라운드${(S.log||[]).filter(l=>l.t===t).length+1}</div><div style="font-size:15px;color:var(--soft);margin-top:2px">기회 ${(S.maxTries||5)-(S.tries||0)}번 남음 · 오답 ${S.tries||0}</div></div><div style="text-align:right"><div class="disp tm" id="tm">-</div><div style="font-size:13px;color:var(--mute)" id="tt"></div></div></div>
-        <div class="jbtns"><button style="background:var(--gold);color:var(--ink)" id="o"${p==='draw'?'':' disabled'}>정답 O</button><button style="background:var(--no)" id="x"${p==='draw'?'':' disabled'}>오답 X <span style="font-size:18px">${S.tries||0}/${S.maxTries||5}</span></button></div>
+        <div class="jbtns"><button style="background:var(--pri);color:var(--onPri)" id="o"${p==='draw'?'':' disabled'}>정답 O</button><button style="background:var(--no)" id="x"${p==='draw'?'':' disabled'}>오답 X <span style="font-size:18px">${S.tries||0}/${S.maxTries||5}</span></button></div>
         <div class="jsub"><button id="ps"${p==='draw'?'':' disabled'}>상대 조로 넘기기 (P)</button><button id="en">라운드 끝내기 (E)</button></div>
         <div class="log" style="justify-content:flex-start">${(S.log||[]).map(l=>`<span>${esc(S.teams[l.t].name)} 라운드${l.n||''} ${l.r==='O'?'정답':l.r==='X'?'✕':esc(l.r)}</span>`).join('')}</div>`;
       }else if(p==='reveal'){
