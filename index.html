@@ -6,7 +6,7 @@
 <title>캐치마인드 듀오</title>
 <meta name="claude:search" content="두 조가 한 명씩 나와 같은 제시어를 각자 기기에 동시에 그리고, TV에는 누구 그림인지 숨긴 채 두 그림이 실시간으로 뜨는 파티 그림 맞추기 게임. 진행자가 폰으로 문제를 내고 정답과 오답을 판정하며 두 조가 번갈아 맞힌다. 캐치마인드, 스케치 퀴즈, 픽셔너리와 비슷한 진행형 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Noto+Serif+KR:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
 <style>
 /* 캐치마인드 듀오 — TV(호스트) / 그림판 기기(A·B) / 진행자 폰 */
@@ -180,6 +180,42 @@ a.jmain{color:#221a05}
 .teamchip,.band{color:#fff}
 .ghost{color:var(--soft)}
 .dm{border-color:var(--mute)}.dm.used{border-color:var(--no)}
+
+/* ===== DESIGN.md · 고품격 다크 서바이벌 (Abyssal Black · Burnished Gold · Crimson Dead · Aluminum) ===== */
+:root,:root[data-theme=dark]{--bg:#0B0B0D;--bg2:#16161A;--card:#16161A;--sub:#222228;--steel:#0B0B0D;--line:rgba(255,255,255,.25);--hl:rgba(255,255,255,.12);--gline:rgba(197,160,89,.45);--panel:#16161A;--paper:#F4F4F6;--ink:#0B0B0D;--mute:#9A9AA2;--soft:#C9C9D0;--A:#E2E4E9;--B:#C5A059;--onA:#0B0B0D;--onB:#0B0B0D;--ok:#C5A059;--no:#9E1B1B;--noText:#E26464;--gold:#C5A059;--goldHi:#D6B26B;--Atx:#E2E4E9;--Btx:#C5A059;--inset:inset 0 0 20px rgba(0,0,0,.8);
+--serif:'Cinzel','Playfair Display','Noto Serif KR',serif;--label:'Cinzel','Playfair Display',serif;--mono:'JetBrains Mono',ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1);
+--tvbg:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px) 0 0/48px 48px,radial-gradient(ellipse at center,#141418 0%,#0B0B0D 72%)}
+:root[data-theme=light]{--bg:#EDEDF0;--bg2:#FFFFFF;--card:#FFFFFF;--sub:#E4E4E8;--steel:#EDEDF0;--line:rgba(11,11,13,.25);--hl:rgba(11,11,13,.12);--gline:rgba(138,106,46,.45);--panel:#FFFFFF;--paper:#0B0B0D;--ink:#0B0B0D;--mute:#5E5E66;--soft:#3A3A40;--A:#2E2E34;--B:#8A6A2E;--onA:#FFFFFF;--onB:#FFFFFF;--ok:#C5A059;--no:#9E1B1B;--noText:#9E1B1B;--gold:#C5A059;--goldHi:#D6B26B;--Atx:#2E2E34;--Btx:#7A5C24;--inset:inset 0 0 16px rgba(11,11,13,.06);
+--tvbg:linear-gradient(rgba(11,11,13,.035) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(11,11,13,.035) 1px,transparent 1px) 0 0/48px 48px,radial-gradient(ellipse at center,#F6F6F8 0%,#E4E4E8 75%)}
+body{line-height:1.6}
+.disp{font-family:var(--serif);letter-spacing:.08em}
+.lab{font-family:var(--label);letter-spacing:.2em}
+.timer,.score .v,.fcard .v,.over .c,.sc .v,.dbar .tm,.tm{font-family:var(--mono)!important;font-variant-numeric:tabular-nums;letter-spacing:0;font-weight:700}
+/* 카드·보드: 차콜 면 + 골드 헤어라인 + 내측 그림자 */
+.sec,.dbar,.score,.turn,.pcard,.answer,.jcard,.fcard,.modal .box{background:var(--card);color:var(--paper);border:1px solid var(--gline);box-shadow:var(--inset)}
+.pill,.log span,.jsub button,.sc button,.tbtn,.sizes button{background:var(--bg2);border:1px solid var(--hl)}
+.qlist li,.form input,.form select,.sec .jsub button{background:var(--sub)}
+.qadd input{background:var(--sub);color:var(--paper);border:1px solid var(--hl)}.qadd button{background:var(--gold);color:var(--ink)}
+.tbox{border:1px solid var(--gline)}.tbox .tl{background:var(--card);color:var(--mute);border-bottom:1px solid var(--gline)}.tbox .timer{background:var(--bg);color:var(--gold);box-shadow:var(--inset)}
+.timer.mid{color:#E8C980}.timer.low{color:var(--noText)}
+.bwrap{outline-color:var(--hl)}.bwrap.A{outline:2px solid var(--A)}.bwrap.B{outline:2px solid var(--B)}
+.turn{border-color:var(--gline)}
+/* 버튼: 골드 주요 · 크림슨 위험 · 고스트 */
+button,a.jmain,.tvopen{transition:background-color .25s var(--ease),box-shadow .25s var(--ease),transform .2s var(--ease),filter .25s var(--ease)}
+button:active:not(:disabled),a.jmain:active,.tvopen:active{transform:scale(.98)}
+.big,.jmain,.tvopen{background:var(--gold);color:var(--ink)}
+.big:hover:not(:disabled),.jmain:hover,.tvopen:hover,.qadd button:hover{background:var(--goldHi);box-shadow:0 0 18px rgba(197,160,89,.35)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--paper)}
+.jbtns button:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 0 18px rgba(197,160,89,.25)}
+.turnb.mine{background:var(--A);color:var(--onA)}.turnb.theirs{background:var(--no);color:#F4F4F6}.turnb.bonus{background:var(--gold);color:var(--ink)}
+.tbtn.on,.sizes button.on{background:var(--gold);color:var(--ink)}.sizes button.on i{background:var(--ink)}
+.dm{border-color:var(--mute)}.dm.used{background:var(--no);border-color:var(--no)}
+.cn{border-color:var(--gline)}.rules b{border-color:var(--gline)}
+.loc i{background:var(--gold)}.loc b{color:var(--paper)}
+.teamchip{color:var(--onA)}
+.band{color:var(--ink)}:root[data-theme=light] .band{color:#fff}
+.answer .t{font-size:clamp(28px,2.6vw,50px);word-break:keep-all;overflow-wrap:anywhere}.answer .s{color:var(--mute)}
+.bonus{border:1px solid var(--gold)!important;box-shadow:var(--inset),0 0 0 1px var(--gold)}
 </style>
 </head>
 <body>
@@ -202,7 +238,7 @@ const OTHER=t=>t==='A'?'B':'A';
 const BONUS='[2점]';const isBonus=q=>String(q).startsWith(BONUS);const cleanQ=q=>String(q).replace(BONUS,'').trim();
 const EVENT_SET=['크리스마스','교회','야근','다이어트','하늘의 별 따기','김칫국 마신다','도토리 키 재기','금강산도 식후경',BONUS+' 말씀시간에 조는 학생'];
 const applyTheme=t=>{const v=t==='dark'?'dark':'light';document.documentElement.dataset.theme=v;store.set('cmd-theme',v)};
-applyTheme(store.get('cmd-theme','light'));
+applyTheme(store.get('cmd-theme','dark'));
 const DEFAULT_PROMPTS=['눈사람','크리스마스트리','산타','루돌프','선물상자','별','양','목자','구유','아기 예수','천사','동방박사','낙타','마구간','촛불','종','양말','썰매','장갑','목도리','케이크','쿠키','눈송이','굴뚝','지팡이 사탕','리스','교회','나팔','왕관','벙어리장갑'];
 const COLORS=['#1B1B1B','#8A8A8A','#D93A2B','#F07C2A','#F5C518','#7CC242','#1E8A4C','#1BA39C','#4FB3E8','#2F5FC4','#7A4FC4','#F08BB4','#8B5A2B','#E8C9A0','#B8862F'];
 const SIZES=[6,12,22,36,60];
@@ -273,8 +309,8 @@ else chooser();
 function chooser(){
   const go=h=>{location.hash=h};
   document.getElementById('app').innerHTML=`<div id="ph"><div class="center"><div class="disp" style="font-size:44px">캐치마인드 <span style="color:var(--B)">듀오</span></div><p>이 기기의 역할을 골라 주세요</p>
-    <button class="jmain" data-h="a" style="background:var(--A);color:#fff">A조 그림판</button>
-    <button class="jmain" data-h="b" style="background:var(--B);color:#fff">B조 그림판</button>
+    <button class="jmain" data-h="a" style="background:var(--A);color:var(--onA)">A조 그림판</button>
+    <button class="jmain" data-h="b" style="background:var(--B);color:var(--onB)">B조 그림판</button>
     <button class="jmain" data-h="judge">진행자 (문제 내기·판정)</button>
     <button class="jmain" data-h="tv" style="background:var(--bg2);color:var(--paper)">TV 화면</button></div></div>`;
   document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>go(b.dataset.h));
@@ -289,7 +325,7 @@ function host(){
   store.set('cmd-last-room',room);
   const KEY='cmd-host-'+room;
   const saved=store.get(KEY,null);
-  const H=Object.assign({phase:'lobby',round:0,total:5,secs:0,turnSecs:90,askedQ:[],shuffleUntil:0,tries:0,maxTries:5,bonus:false,theme:'light',
+  const H=Object.assign({phase:'lobby',round:0,total:5,secs:0,turnSecs:90,askedQ:[],shuffleUntil:0,tries:0,maxTries:5,bonus:false,theme:'dark',
     teams:{A:{name:'A조',score:0},B:{name:'B조',score:0}},queue:[],useDefault:false,used:[],
     prompt:'',left:'A',turn:'A',endsAt:0,readyEnds:0,turnEnds:0,winner:null,log:[]},saved||{});
   if(H.phase!=='lobby'&&H.phase!=='final'){H.phase='reveal'}
@@ -406,7 +442,7 @@ function host(){
 
   /* --- 화면 --- */
   function qrSvg(url){try{const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag({cellSize:6,margin:1,scalable:true})}catch(e){return '<div style="padding:16px;font-size:16px;color:#333">QR을 만들지 못했어요.<br>아래 주소로 접속해 주세요.</div>'}}
-  const check='<svg aria-hidden="true" width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#28327A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  const check='<svg aria-hidden="true" width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#16161A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
   const top=right=>`<div class="tv-top"><div class="loc"><i></i><b>MAIN MATCH</b> · 캐치마인드 듀오</div><div style="display:flex;gap:14px;align-items:center">${right||''}<span class="pill"><span id="net" class="dot${online?' on':''}"></span>${LOCAL?'로컬 테스트':'연결'}</span><button class="ghost" id="fs" title="전체 화면 (F)">전체 화면</button></div></div>`;
 
   function render(){
@@ -419,7 +455,7 @@ function host(){
   }
   function jcard(t){
     const on=devOn(t),c=t==='A'?'var(--A)':'var(--B)';
-    return `<div class="jcard" style="${on?'':'outline:2px solid '+c+';outline-offset:4px'}"><div class="hd"><span class="disp nm" style="color:${c}">${esc(H.teams[t].name)}</span><span class="tag" style="${on?'background:var(--i500);color:#fff':'border:1px solid #9DA3B8;color:#454953'}">${on?'그림판 연결됨':'기다리는 중'}</span></div>
+    return `<div class="jcard" style="${on?'':'outline:2px solid '+c+';outline-offset:4px'}"><div class="hd"><span class="disp nm" style="color:${c}">${esc(H.teams[t].name)}</span><span class="tag" style="${on?'background:var(--gold);color:var(--ink)':'border:1px solid #9DA3B8;color:#454953'}">${on?'그림판 연결됨':'기다리는 중'}</span></div>
       <div class="qr">${qrSvg(link('device',t))}${on?'<div class="done">'+check+'</div>':''}</div>
       <div style="font-size:24px;font-weight:700">${on?'준비 완료':esc(H.teams[t].name)+' 그림판 기기로 찍기'}</div></div>`;
   }
@@ -646,12 +682,12 @@ function judge(){
       if((p==='draw'||p==='ready')&&S.bonus){
         main=`<div class="pcard bonus"><div class="s">보너스 문제 (2점) · 두 조 동시 · 문제 ${S.round}/${S.total}</div><div class="disp t">${esc(S.prompt)}</div></div>
         <div class="dbar"><div><div style="font-size:13px;color:var(--mute)">먼저 맞힌 조를 눌러 주세요</div><div style="font-size:15px;color:var(--soft);margin-top:2px">오답 ${S.tries||0}번 (차례 없음)</div></div><div style="text-align:right"><div class="disp tm" id="tm">-</div><div id="tt"></div></div></div>
-        <div class="jbtns"><button style="background:var(--A);color:#fff" id="ba"${p==='draw'?'':' disabled'}>${esc(S.teams.A.name)} 정답 +2</button><button style="background:var(--B);color:#fff" id="bb"${p==='draw'?'':' disabled'}>${esc(S.teams.B.name)} 정답 +2</button></div>
+        <div class="jbtns"><button style="background:var(--A);color:var(--onA)" id="ba"${p==='draw'?'':' disabled'}>${esc(S.teams.A.name)} 정답 +2</button><button style="background:var(--B);color:var(--onB)" id="bb"${p==='draw'?'':' disabled'}>${esc(S.teams.B.name)} 정답 +2</button></div>
         <div class="jsub"><button id="x"${p==='draw'?'':' disabled'}>오답 표시 (X)</button><button id="en">라운드 끝내기 (E)</button></div>`;
       }else if(p==='draw'||p==='ready'){
         main=`<div class="pcard"><div class="s">이번 제시어 · 문제 ${S.round}/${S.total}</div><div class="disp t">${esc(S.prompt)}</div></div>
         <div class="dbar"><div><div style="font-size:13px;color:var(--mute)">맞힐 차례</div><div class="disp" style="font-size:30px;color:${tc}">${esc(S.teams[t].name)} 라운드${(S.log||[]).filter(l=>l.t===t).length+1}</div><div style="font-size:15px;color:var(--soft);margin-top:2px">기회 ${(S.maxTries||5)-(S.tries||0)}번 남음 · 오답 ${S.tries||0}</div></div><div style="text-align:right"><div class="disp tm" id="tm">-</div><div style="font-size:13px;color:var(--mute)" id="tt"></div></div></div>
-        <div class="jbtns"><button style="background:var(--ok)" id="o"${p==='draw'?'':' disabled'}>정답 O</button><button style="background:var(--no)" id="x"${p==='draw'?'':' disabled'}>오답 X <span style="font-size:18px">${S.tries||0}/${S.maxTries||5}</span></button></div>
+        <div class="jbtns"><button style="background:var(--gold);color:var(--ink)" id="o"${p==='draw'?'':' disabled'}>정답 O</button><button style="background:var(--no)" id="x"${p==='draw'?'':' disabled'}>오답 X <span style="font-size:18px">${S.tries||0}/${S.maxTries||5}</span></button></div>
         <div class="jsub"><button id="ps"${p==='draw'?'':' disabled'}>상대 조로 넘기기 (P)</button><button id="en">라운드 끝내기 (E)</button></div>
         <div class="log" style="justify-content:flex-start">${(S.log||[]).map(l=>`<span>${esc(S.teams[l.t].name)} 라운드${l.n||''} ${l.r==='O'?'정답':l.r==='X'?'✕':esc(l.r)}</span>`).join('')}</div>`;
       }else if(p==='reveal'){
